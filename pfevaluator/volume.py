@@ -8,18 +8,35 @@ from pfevaluator.root import Root
 def _hypervolume(points, ref):
     if np.any(points > ref):
         raise ValueError("The HV point must be at least as large as every objective value")
-    # Boundary points enclose zero volume and may be rejected by PyGMO.
+    # A box touching the reference point along any axis has zero volume.
     interior = points[np.all(points < ref, axis=1)]
-    if not len(interior):
-        return 0.0
-    if points.shape[1] == 1:
-        return float(ref[0] - interior.min())
-    try:
-        from moocore import hypervolume
-    except ImportError:
-        from pygmo import hypervolume
-        return hypervolume(interior).compute(ref)
-    return hypervolume(interior, ref=ref)
+    return float(_sweep(interior, ref)) if len(interior) else 0.0
+
+
+def _sweep(points, ref):
+    """Exact union of axis-aligned boxes with a common upper corner."""
+    if len(points) == 1:
+        return np.prod(ref - points[0])
+    if len(ref) == 1:
+        return ref[0] - points.min()
+    if len(ref) == 2:
+        # Sweep from left to right. The lowest y seen so far determines
+        # the height of each strip, including ties and dominated points.
+        ordered = points[points[:, 0].argsort()]
+        widths = np.diff(ordered[:, 0], append=ref[0])
+        heights = ref[1] - np.minimum.accumulate(ordered[:, 1])
+        return widths @ heights
+
+    # Drop redundant boxes before recursing on high-dimensional projections.
+    if len(ref) > 3:
+        points = Root().find_reference_front(points)
+    ordered = points[points[:, -1].argsort()]
+    volume = 0.0
+    for end, width in enumerate(np.diff(ordered[:, -1], append=ref[-1]), 1):
+        if width > 0:
+            # The active boxes have a constant cross-section up to the next event.
+            volume += width * _sweep(ordered[:end, :-1], ref[:-1])
+    return volume
 
 
 class Metric(Root):

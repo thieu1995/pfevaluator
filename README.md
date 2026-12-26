@@ -14,7 +14,7 @@
 ![GitHub contributors](https://img.shields.io/github/contributors/thieu1995/pfevaluator.svg)
 [![GitTutorial](https://img.shields.io/badge/PR-Welcome-%23FF8300.svg?)](https://git-scm.com/book/en/v2/GitHub-Contributing-to-a-Project)
 [![DOI](https://zenodo.org/badge/280617738.svg)](https://zenodo.org/badge/latestdoi/280617738)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/mit)
 
 
 ---
@@ -31,8 +31,9 @@ across runs, especially when comparing distance and volume measures.
 
 Install the [published release](https://pypi.org/project/pfevaluator/) with
 `pip install pfevaluator`. To use the metrics in this checkout, run
-`python -m pip install -e .` from the repository root. The package uses NumPy
-and a hypervolume backend (moocore on Python 3.10+, PyGMO on older Python).
+`python -m pip install -e .` from the repository root. Python 3.10+ and NumPy are required.
+Hypervolume is computed exactly using NumPy. Install the optional `test` extra
+to cross-check against moocore.
 
 ```python
 import pfevaluator as pf

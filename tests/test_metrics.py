@@ -126,7 +126,7 @@ class CrossChecks(unittest.TestCase):
         try:
             import moocore
         except ImportError:
-            self.skipTest("moocore is only required on Python 3.10+")
+            self.skipTest("Install the test extra for optional cross-checks")
         rng = np.random.default_rng(312)
         for dimensions in (2, 3, 5, 8):
             for _ in range(50):

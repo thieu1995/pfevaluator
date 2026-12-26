@@ -1,4 +1,6 @@
-# Unreleased
+# 1.2.0 (in development)
+
+* Move packaging to pyproject.toml, adopt the MIT license and require Python 3.10+.
 
 * Move the 40 trial files to `examples/support_data` and exclude examples from
   wheel and source packages. Regenerate the example using unique non-dominated
@@ -12,7 +14,7 @@
   GD+, IGD+, additive epsilon (EPS) and set coverage (C).
 * Use explicit HV points unchanged. To reproduce the previous offset, add 100
   to each coordinate before passing it. Keep the offset for inferred points.
-  Use moocore for hypervolume on Python 3.10+ and PyGMO for earlier versions.
+  Compute exact hypervolume with NumPy. Only cross-check tests use moocore.
 * Public functions raise ValueError for invalid inputs or unknown metric names.
   Accept the old example typo IDG as IGD. Remove diagnostic printing and process exits.
 
