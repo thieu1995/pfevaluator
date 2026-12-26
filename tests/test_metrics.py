@@ -9,6 +9,11 @@ from pfevaluator.volume import Metric as Volume
 
 
 class PopulationTests(unittest.TestCase):
+    def test_dominance_requires_at_least_one_strict_improvement(self):
+        self.assertTrue(Metric.dominates([1, 2], [1, 3]))
+        self.assertFalse(Metric.dominates([1, 2], [1, 2]))
+        self.assertFalse(Metric.dominates([1, 2], [2, 1]))
+
     def test_duplicates_are_individuals_but_one_reference_vector(self):
         population = [[2, 1], [1, 2], [1, 2], [2, 3], [3, 3]]
         np.testing.assert_array_equal(pf.find_reference_front(population), [[2, 1], [1, 2]])
@@ -37,6 +42,14 @@ class PopulationTests(unittest.TestCase):
 
 
 class DistributionTests(unittest.TestCase):
+    def test_distribution_parameters(self):
+        points = [[0, 1], [1, 0]]
+        for radius in (0, -1, np.inf, np.nan):
+            with self.subTest(radius=radius), self.assertRaises(ValueError):
+                pf.ParetoEvaluator(points).UD(radius=radius)
+        with self.assertRaises(ValueError):
+            pf.metric_pfront(points, ["NDC"], bounds=[[0], [1]])
+
     def test_grid_boundaries_duplicates_and_constant_axis(self):
         a = [[0, 4], [0.49, 4], [0.5, 4], [1, 4], [1, 4]]
         self.assertEqual(pf.metric_pfront(a, ["NDC"], bins=2)["NDC"], 2)
@@ -66,6 +79,16 @@ class DistributionTests(unittest.TestCase):
 
 
 class ReferenceTests(unittest.TestCase):
+    def test_legacy_lookup_rejects_constants_and_mismatched_options(self):
+        class CustomMetric(Metric):
+            UNITS = "ms"
+
+        obj = CustomMetric([[1, 1]], [[0, 0]])
+        with self.assertRaisesRegex(ValueError, "Unknown metric"):
+            obj.get_metrics_by_name("UNITS")
+        with self.assertRaisesRegex(ValueError, "Different numbers"):
+            obj.get_metrics_by_list(["GD", "MS"], [{}])
+
     def test_cardinalities_and_error(self):
         a = [[0, 3], [0, 3], [1, 2], [2, 1]]
         r = [[0, 3], [3, 0]]
@@ -104,6 +127,11 @@ class ReferenceTests(unittest.TestCase):
 
 
 class HypervolumeTests(unittest.TestCase):
+    def test_custom_margin_on_inferred_point(self):
+        # Componentwise worst point [2, 2] plus a margin of one.
+        a = [[1, 2], [2, 1]]
+        self.assertEqual(Volume(a).HV(all_fronts=a, hv_slide=1), 3)
+
     def test_explicit_point_and_stored_reference(self):
         a, r = [[1, 2], [2, 1]], [[1, 1]]
         self.assertEqual(pf.metric_volume(a, r, ["HV", "HAR"], [3, 3]), {"HV": 3, "HAR": 0.75})

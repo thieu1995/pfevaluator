@@ -20,7 +20,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-test = ["moocore>=0.3.2"]
+test = ["moocore>=0.3.2", "coverage>=7.6"]
 docs = ["sphinx>=7,<9", "sphinx-rtd-theme>=3,<4"]
 
 [project.urls]
@@ -33,3 +33,12 @@ include = ["pfevaluator*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "pfevaluator.__version__"}
+
+[tool.coverage.run]
+source = ["pfevaluator"]
+branch = true
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+fail_under = 95

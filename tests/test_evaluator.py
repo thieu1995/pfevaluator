@@ -42,6 +42,13 @@ class ParetoEvaluatorTests(unittest.TestCase):
         self.assertAlmostEqual(obj.HAR(), 3 / 3.5)
         self.assertEqual(obj.C(), 0.5)
 
+    def test_normalize_without_reference(self):
+        # A normalized pair of endpoints covers two unit strips and their overlap.
+        obj = ParetoEvaluator([[10, 70], [20, 90]], directions=self.directions,
+                              normalize=True, hv_point=[30, 50])
+        self.assertEqual(obj.evaluate(["HV", "S"]), {"HV": 3, "S": 0})
+        self.assertNotIn("HAR", obj.available_metrics)
+
     def test_shared_bounds_and_constant_objective(self):
         obj = ParetoEvaluator([[2, 1]], [[4, 1]], bounds=[[0, 1], [10, 1]],
                               normalize=True, hv_point=[10, 3])
