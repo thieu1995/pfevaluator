@@ -170,21 +170,41 @@ to refer to the project across all versions.
 }
 ```
 
-### Related publication
+### Related publications
+
+1. [A Novel Nature-Inspired Algorithm for Optimal Task Scheduling in Fog–Cloud Blockchain System](https://doi.org/10.1109/JIOT.2023.3292872). *IEEE Internet of Things Journal*, 11(2), 2043–2057 (2024).
+2. [Multi-objective Sparrow Search Optimization for Task Scheduling in Fog-Cloud-Blockchain Systems](https://doi.org/10.1109/SCC53864.2021.00065). *2021 IEEE International Conference on Services Computing (SCC)*, 450–455 (2021).
+
+<details>
+<summary>BibTeX for both publications</summary>
 
 ```bibtex
-@article{nguyen2019efficient,
-  title={Efficient Time-Series Forecasting Using Neural Network and Opposition-Based Coral Reefs Optimization},
-  author={Nguyen, Thieu and Nguyen, Tu and Nguyen, Binh Minh and Nguyen, Giang},
-  journal={International Journal of Computational Intelligence Systems},
-  volume={12},
-  number={2},
-  pages={1144--1161},
-  year={2019},
-  publisher={Atlantis Press}
+@article{nguyen2024novel,
+  author  = {Nguyen, Binh Minh and Nguyen, Thieu and Vu, Quoc-Hien and
+             Tran, Huy Hung and Vo, Hiep and Do, Bao Son and
+             Huynh, Thi Thanh Binh and Yu, Shui and Wu, Zongda},
+  title   = {A Novel Nature-Inspired Algorithm for Optimal Task Scheduling in {Fog--Cloud} Blockchain System},
+  journal = {IEEE Internet of Things Journal},
+  year    = {2024},
+  volume  = {11},
+  number  = {2},
+  pages   = {2043--2057},
+  doi     = {10.1109/JIOT.2023.3292872}
+}
+
+@inproceedings{nguyen2021sparrow,
+  author    = {Nguyen, Thieu and Nguyen, Thang and Vu, Quoc-Hien and
+               Huynh, Thi Thanh Binh and Nguyen, Binh Minh},
+  title     = {Multi-objective Sparrow Search Optimization for Task Scheduling in {Fog-Cloud-Blockchain} Systems},
+  booktitle = {2021 IEEE International Conference on Services Computing (SCC)},
+  publisher = {IEEE},
+  year      = {2021},
+  pages     = {450--455},
+  doi       = {10.1109/SCC53864.2021.00065}
 }
 ```
 
+</details>
 
 > "Knowledge is power, sharing it is the premise of progress in life. It seems like a burden to someone, but it is the only way to achieve immortality."
 >  --- [Thieu Nguyen](https://www.researchgate.net/profile/Thieu_Nguyen6)

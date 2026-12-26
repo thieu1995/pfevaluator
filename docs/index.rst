@@ -87,6 +87,13 @@ For experiments using version 1.2.0, cite the
 `archived source code <https://doi.org/10.5281/zenodo.25666669>`_.
 Use the `project DOI <https://doi.org/10.5281/zenodo.25666668>`_ for all versions.
 
+.. rubric:: Related publications
+
+* `A Novel Nature-Inspired Algorithm for Optimal Task Scheduling in Fog–Cloud Blockchain System <https://doi.org/10.1109/JIOT.2023.3292872>`_.
+  *IEEE Internet of Things Journal*, 11(2), 2043–2057 (2024).
+* `Multi-objective Sparrow Search Optimization for Task Scheduling in Fog-Cloud-Blockchain Systems <https://doi.org/10.1109/SCC53864.2021.00065>`_.
+  *2021 IEEE International Conference on Services Computing (SCC)*, 450–455 (2021).
+
 `Source code <https://github.com/thieu1995/pfevaluator>`_ ·
 :doc:`Change log <changelog>` ·
 `Report an issue <https://github.com/thieu1995/pfevaluator/issues>`_

@@ -1,0 +1,61 @@
+cff-version: 1.2.0
+message: "Please cite the version of pfevaluator used in your research."
+type: software
+title: pfevaluator
+authors:
+  - family-names: Nguyen
+    given-names: Van Thieu
+version: 1.2.0
+date-released: 2026-12-26
+doi: 10.5281/zenodo.25666669
+repository-code: https://github.com/thieu1995/pfevaluator
+url: https://pfevaluator.readthedocs.io/en/stable/
+license: MIT
+references:
+  - type: article
+    title: A Novel Nature-Inspired Algorithm for Optimal Task Scheduling in Fog–Cloud Blockchain System
+    authors:
+      - family-names: Nguyen
+        given-names: Binh Minh
+      - family-names: Nguyen
+        given-names: Thieu
+      - family-names: Vu
+        given-names: Quoc-Hien
+      - family-names: Tran
+        given-names: Huy Hung
+      - family-names: Vo
+        given-names: Hiep
+      - family-names: Do
+        given-names: Bao Son
+      - family-names: Huynh
+        given-names: Thi Thanh Binh
+      - family-names: Yu
+        given-names: Shui
+      - family-names: Wu
+        given-names: Zongda
+    journal: IEEE Internet of Things Journal
+    year: 2024
+    volume: 11
+    issue: 2
+    start: 2043
+    end: 2057
+    doi: 10.1109/JIOT.2023.3292872
+  - type: conference-paper
+    title: Multi-objective Sparrow Search Optimization for Task Scheduling in Fog-Cloud-Blockchain Systems
+    authors:
+      - family-names: Nguyen
+        given-names: Thieu
+      - family-names: Nguyen
+        given-names: Thang
+      - family-names: Vu
+        given-names: Quoc-Hien
+      - family-names: Huynh
+        given-names: Thi Thanh Binh
+      - family-names: Nguyen
+        given-names: Binh Minh
+    conference:
+      name: 2021 IEEE International Conference on Services Computing (SCC)
+    year: 2021
+    start: 450
+    end: 455
+    doi: 10.1109/SCC53864.2021.00065
