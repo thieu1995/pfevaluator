@@ -25,9 +25,9 @@
 ## Quick start
 
 pfevaluator compares solutions from multi-objective optimisation runs. Each row is
-an objective vector. All objectives are minimised. Negate maximisation columns in
-every front and in the HV point before evaluation. Use the same units and scaling
-across runs, especially when comparing distance and volume measures.
+an objective vector. Use `ParetoEvaluator` to specify which objectives
+to minimize or maximize. All inputs, including the hypervolume point and bounds,
+are in the original objective units.
 
 Install the [published release](https://pypi.org/project/pfevaluator/) with
 `pip install pfevaluator`. To use the metrics in this checkout, run
@@ -36,18 +36,29 @@ Hypervolume is computed exactly using NumPy. Install the optional `test` extra
 to cross-check against moocore.
 
 ```python
-import pfevaluator as pf
+from pfevaluator import ParetoEvaluator, find_reference_front
 
-run_a = [[1, 4], [2, 2], [4, 1], [4, 4]]
-run_b = [[1, 3], [3, 1]]
-reference = pf.find_reference_front(run_a + run_b)
-obtained = pf.find_reference_front(run_a)
+# Cost should decrease, quality should increase.
+directions = ["min", "max"]
+run_a = [[10, 70], [20, 90], [30, 60]]
+run_b = [[10, 80], [20, 90]]
+reference = find_reference_front(run_a + run_b, directions=directions)
+obtained = find_reference_front(run_a, directions=directions)
 
-print(pf.metric_front(run_a, ["RNI", "PDI"], reference))
-print(pf.metric_pfront(obtained, ["S", "NDC"], bins=10, bounds=([1, 1], [4, 4])))
-print(pf.metric_tpfront(obtained, reference, ["GD", "IGD+", "EPS", "C"]))
-print(pf.metric_volume(obtained, reference, ["HV", "HAR"], hv_point=[5, 5]))
+evaluator = ParetoEvaluator(
+    obtained, reference, directions=directions, normalize=True,
+    bounds=([10, 60], [30, 90]), hv_point=[40, 50],
+)
+print(evaluator.GD())                              # One scalar
+print(evaluator.evaluate(["IGD+", "EPS", "HV"]))  # Named results
+print(evaluator.evaluate({"NDC": {"bins": 5}, "UD": {"radius": 0.2}}))
+print(evaluator.evaluate())                        # All available metrics
 ```
+
+With `normalize=True`, every objective is scaled by its range. A constant
+objective uses a divisor of one. Without explicit bounds the two supplied
+fronts determine the range together. Use shared bounds and a common HV point
+to compare runs. The four functional APIs below retain minimization semantics.
 
 Use a known Pareto front when available. Otherwise, pool all runs and call
 `find_reference_front` on the combined 2D matrix to obtain an empirical reference.

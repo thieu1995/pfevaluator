@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pfevaluator"
-version = "1.2.0"
+dynamic = ["version"]
 description = "Quality indicators for Pareto fronts in multi- and many-objective optimization"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,3 +30,6 @@ Issues = "https://github.com/thieu1995/pfevaluator/issues"
 
 [tool.setuptools.packages.find]
 include = ["pfevaluator*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "pfevaluator.__version__"}

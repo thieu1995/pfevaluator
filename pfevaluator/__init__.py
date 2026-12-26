@@ -1,12 +1,12 @@
-"""Pareto front indicators. All objective values are minimised."""
+"""Pareto front indicators. The functional API defaults to minimisation."""
 
 from pfevaluator import front as _front, pfront as _pfront, tpfront as _tpfront, volume as _volume
-from pfevaluator.root import Root
+from pfevaluator.evaluator import ParetoEvaluator, find_reference_front
 
+__version__ = "1.2.0"
 
-def find_reference_front(all_possible_fronts):
-    """Return unique non-dominated rows of a pooled objective matrix."""
-    return Root().find_reference_front(all_possible_fronts)
+__all__ = ["ParetoEvaluator", "find_reference_front", "metric_front", "metric_pfront",
+           "metric_tpfront", "metric_volume"]
 
 
 def metric_front(list_fronts, metrics: list, reference_front=None) -> dict:

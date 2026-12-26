@@ -1,5 +1,7 @@
 # 1.2.0 (in development)
 
+* Add ParetoEvaluator with mixed objective directions, joint min-max scaling,
+  metric aliases, named batches and per-metric options.
 * Move packaging to pyproject.toml, adopt the MIT license and require Python 3.10+.
 
 * Move the 40 trial files to `examples/support_data` and exclude examples from
