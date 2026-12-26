@@ -20,12 +20,13 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-test = ["moocore>=0.3.2", "coverage>=7.6"]
+test = ["coverage[toml]>=7.6"]
 docs = ["sphinx>=7,<9", "sphinx-rtd-theme>=3,<4"]
 
 [project.urls]
 Source = "https://github.com/thieu1995/pfevaluator"
-Documentation = "https://pfevaluator.readthedocs.io/"
+Documentation = "https://github.com/thieu1995/pfevaluator/tree/dev/1.2.0/docs"
+Changelog = "https://github.com/thieu1995/pfevaluator/blob/dev/1.2.0/ChangeLog.md"
 Issues = "https://github.com/thieu1995/pfevaluator/issues"
 
 [tool.setuptools.packages.find]
