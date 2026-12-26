@@ -1,4 +1,8 @@
-"""Pareto front indicators. The functional API defaults to minimisation."""
+"""pfevaluator: A library for evaluating performance metrics of Pareto fronts in multiple/many objective optimization problems
+
+Use ParetoEvaluator for mixed objective directions and shared normalization.
+The functional API defaults to minimization.
+"""
 
 from pfevaluator import front as _front
 from pfevaluator import pfront as _pfront

@@ -1,5 +1,5 @@
-pfevaluator |version|
-=====================
+pfevaluator: A library for evaluating performance metrics of Pareto fronts in multiple/many objective optimization problems
+===========================================================================================================================
 
 .. container:: project-badges
 
@@ -27,12 +27,10 @@ pfevaluator |version|
    :target: https://doi.org/10.5281/zenodo.25666669
    :alt: DOI for pfevaluator v1.2.0
 
-.. rubric:: Compare Pareto fronts across optimization runs
-
-Measure convergence, diversity and dominated volume with **NumPy**.
+Measure convergence, diversity, coverage and dominated volume with **NumPy**.
 Give each objective its own direction and compare trials on a shared
-scale. The release badges show published versions, which may differ
-from this documentation.
+scale. This guide covers pfevaluator |version|. The release badges
+show the currently published versions.
 
 .. container:: guide-links
 

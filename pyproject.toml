@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pfevaluator"
 dynamic = ["version"]
-description = "Quality indicators for Pareto fronts in multi- and many-objective optimization"
+description = "pfevaluator: A library for evaluating performance metrics of Pareto fronts in multiple/many objective optimization problems"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Thieu Nguyen", email = "nguyenthieu2102@gmail.com"}]
 dependencies = ["numpy>=1.23"]
-keywords = ["pareto", "multi-objective", "optimization", "hypervolume"]
+keywords = ["pareto", "multi-objective", "many-objective", "optimization", "hypervolume"]
 classifiers = [
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3 :: Only",

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the version of pfevaluator used in your research."
 type: software
-title: pfevaluator
+title: "pfevaluator: A library for evaluating performance metrics of Pareto fronts in multiple/many objective optimization problems"
 authors:
   - family-names: Nguyen
     given-names: Van Thieu

@@ -1,4 +1,4 @@
-# pfevaluator
+# pfevaluator: A library for evaluating performance metrics of Pareto fronts in multiple/many objective optimization problems
 
 [![Release](https://img.shields.io/github/v/release/thieu1995/pfevaluator?logo=github&color=036a74)](https://github.com/thieu1995/pfevaluator/releases)
 [![PyPI](https://img.shields.io/pypi/v/pfevaluator?logo=pypi&logoColor=white&color=1e649d)](https://pypi.org/project/pfevaluator/)
@@ -9,10 +9,11 @@
 [![Python](https://img.shields.io/badge/python-3.10%2B-1e649d?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-MIT-036a74)](https://opensource.org/license/mit)
 
-Compare Pareto fronts across multi-objective optimization runs. Measure
-convergence, diversity, coverage and dominated volume using **NumPy as the
-only runtime dependency**. Use mixed objective directions and a shared
-scale to compare algorithms.
+Compare how closely different algorithms approach a reference front and
+how evenly their solutions cover it. Measure convergence, diversity,
+coverage and dominated volume with **NumPy as the only runtime dependency**.
+You can minimize some objectives, maximize others and use a shared scale
+across runs.
 
 [User guide](https://pfevaluator.readthedocs.io/en/stable/) · [Examples](https://github.com/thieu1995/pfevaluator/tree/v1.2.0/examples) · [Change log](https://github.com/thieu1995/pfevaluator/blob/v1.2.0/ChangeLog.md) · [Issues](https://github.com/thieu1995/pfevaluator/issues)
 
@@ -161,7 +162,7 @@ to refer to the project across all versions.
 ```bibtex
 @software{nguyen2026pfevaluator,
   author    = {Nguyen, Van Thieu},
-  title     = {pfevaluator},
+  title     = {pfevaluator: A library for evaluating performance metrics of Pareto fronts in multiple/many objective optimization problems},
   version   = {v1.2.0},
   year      = {2026},
   publisher = {Zenodo},
