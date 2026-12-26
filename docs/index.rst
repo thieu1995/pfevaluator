@@ -14,7 +14,7 @@ pfevaluator |version|
 .. |downloads| image:: https://img.shields.io/pypi/dm/pfevaluator?color=036a74
    :target: https://pypi.org/project/pfevaluator/#files
    :alt: Monthly downloads
-.. |ci| image:: https://img.shields.io/github/actions/workflow/status/thieu1995/pfevaluator/ci.yml?branch=dev%2F1.2.0&logo=githubactions&logoColor=white
+.. |ci| image:: https://img.shields.io/github/actions/workflow/status/thieu1995/pfevaluator/ci.yml?branch=main&logo=githubactions&logoColor=white
    :target: https://github.com/thieu1995/pfevaluator/actions/workflows/ci.yml
    :alt: Continuous integration
 .. |python| image:: https://img.shields.io/badge/python-3.10%2B-1e649d?logo=python&logoColor=white

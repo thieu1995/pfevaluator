@@ -2,7 +2,7 @@
 
 👨‍💻 [Thieu Nguyen](https://github.com/thieu1995) · 🏷️ [Releases](https://github.com/thieu1995/pfevaluator/releases) · 📦 [PyPI](https://pypi.org/project/pfevaluator/) · 🐛 [Issues](https://github.com/thieu1995/pfevaluator/issues)
 
-## 1.2.0 · Unreleased
+## [1.2.0](https://github.com/thieu1995/pfevaluator/releases/tag/v1.2.0) · 2026-12-26
 
 **Python 3.10+** · **NumPy ≥ 1.23** · **MIT**
 
@@ -44,7 +44,7 @@ normalization. Use `GD_MEAN` and `IGD_MEAN` for arithmetic means.
 
 - Moved metadata to `pyproject.toml`, adopted MIT and made NumPy the sole runtime dependency.
 - Moved 40 trial files to `examples/support_data` and excluded examples from distribution archives.
-- Added a user guide, formula reference, annotated tutorials and a [compression example](https://github.com/thieu1995/pfevaluator/tree/dev/1.2.0/examples/comparison) for [issue #1](https://github.com/thieu1995/pfevaluator/issues/1).
+- Added a [user guide](https://pfevaluator.readthedocs.io/en/stable/), formula reference, annotated tutorials and a [compression example](https://github.com/thieu1995/pfevaluator/tree/v1.2.0/examples/comparison) for [issue #1](https://github.com/thieu1995/pfevaluator/issues/1).
 - Added CI for Python 3.10–3.15, a minimum-version job, branch-aware coverage, reproducible benchmarks and release archive checks.
 
 ---

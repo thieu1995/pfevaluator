@@ -2,10 +2,10 @@ Changelog
 =========
 
 👨‍💻 `Thieu Nguyen <https://github.com/thieu1995>`_ ·
-`Full change log <https://github.com/thieu1995/pfevaluator/blob/dev/1.2.0/ChangeLog.md>`_ ·
+`Full change log <https://github.com/thieu1995/pfevaluator/blob/v1.2.0/ChangeLog.md>`_ ·
 `Release downloads <https://github.com/thieu1995/pfevaluator/releases>`_
 
-1.2.0 · Unreleased
+1.2.0 · 2026-12-26
 ------------------
 
 .. container:: release-notes
@@ -33,7 +33,7 @@ Changelog
 
    🧑‍💻 **Reproduce the checks**
 
-   Follow the `development guide <https://github.com/thieu1995/pfevaluator/blob/dev/1.2.0/README.md#development>`_
+   Follow the `development guide <https://github.com/thieu1995/pfevaluator/blob/v1.2.0/README.md#development>`_
    to run the test suite, check coverage and benchmark the indicators.
 
 1.1.0 · 2021-02-06

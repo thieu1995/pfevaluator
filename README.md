@@ -3,7 +3,8 @@
 [![Release](https://img.shields.io/github/v/release/thieu1995/pfevaluator?logo=github&color=036a74)](https://github.com/thieu1995/pfevaluator/releases)
 [![PyPI](https://img.shields.io/pypi/v/pfevaluator?logo=pypi&logoColor=white&color=1e649d)](https://pypi.org/project/pfevaluator/)
 [![Downloads](https://img.shields.io/pypi/dm/pfevaluator?color=036a74)](https://pypi.org/project/pfevaluator/#files)
-[![CI](https://img.shields.io/github/actions/workflow/status/thieu1995/pfevaluator/ci.yml?branch=dev%2F1.2.0&logo=githubactions&logoColor=white)](https://github.com/thieu1995/pfevaluator/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/thieu1995/pfevaluator/ci.yml?branch=main&logo=githubactions&logoColor=white)](https://github.com/thieu1995/pfevaluator/actions/workflows/ci.yml)
+[![Documentation](https://readthedocs.org/projects/pfevaluator/badge/?version=stable)](https://pfevaluator.readthedocs.io/en/stable/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-1e649d?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-MIT-036a74)](https://opensource.org/license/mit)
 
@@ -12,15 +13,14 @@ convergence, diversity, coverage and dominated volume using **NumPy as the
 only runtime dependency**. Use mixed objective directions and a shared
 scale to compare algorithms.
 
-[User guide](https://github.com/thieu1995/pfevaluator/tree/dev/1.2.0/docs) · [Examples](https://github.com/thieu1995/pfevaluator/tree/dev/1.2.0/examples) · [Change log](https://github.com/thieu1995/pfevaluator/blob/dev/1.2.0/ChangeLog.md) · [Issues](https://github.com/thieu1995/pfevaluator/issues)
+[User guide](https://pfevaluator.readthedocs.io/en/stable/) · [Examples](https://github.com/thieu1995/pfevaluator/tree/v1.2.0/examples) · [Change log](https://github.com/thieu1995/pfevaluator/blob/v1.2.0/ChangeLog.md) · [Issues](https://github.com/thieu1995/pfevaluator/issues)
 
 ## Installation
 
-The 1.2.0 API requires Python 3.10+ and NumPy 1.23+. Install the
-[published release](https://pypi.org/project/pfevaluator/) with
-`python -m pip install -U pfevaluator`. If the published version is
-older than 1.2.0, use `python -m pip install -e .` from the repository
-checkout on branch `dev/1.2.0` to run the examples below.
+Version 1.2.0 requires Python 3.10+ and NumPy 1.23+. Install from
+[PyPI](https://pypi.org/project/pfevaluator/) with
+`python -m pip install -U pfevaluator`. To reproduce the examples for
+this release, use `python -m pip install pfevaluator==1.2.0`.
 
 ## Quick start
 
@@ -72,7 +72,7 @@ With a reference front and HV point, `evaluate()` returns **32 default
 scores**. Three additional scores are opt-in. `EPS_MULT` requires positive
 original values. `CR` requires nonzero reverse coverage. `HV_MC` estimates
 volume with a configurable sample count and seed. See the
-[indicator guide](https://github.com/thieu1995/pfevaluator/blob/dev/1.2.0/docs/indicators.rst)
+[indicator guide](https://pfevaluator.readthedocs.io/en/stable/indicators.html)
 for all definitions, per-row contributions, preferences and histories.
 
 ### Conventions
@@ -86,7 +86,7 @@ for all definitions, per-row contributions, preferences and histories.
 - Use one shared HV point at least as bad as all rows on each objective.
   The evaluator uses it unchanged. Exact HV can be expensive in many dimensions.
 - The four functional APIs still assume minimization and raw units.
-  Check the [migration guide](https://github.com/thieu1995/pfevaluator/blob/dev/1.2.0/docs/migration.rst)
+  Check the [migration guide](https://pfevaluator.readthedocs.io/en/stable/migration.html)
   before comparing with historical results.
 
 ## Examples and documentation
@@ -98,7 +98,7 @@ Run the tutorials from the repository root.
 | `python -m examples.quickstart` | Single indicators and batches |
 | `python -m examples.mixed_objectives` | Comparing runs with shared bounds |
 | `python -m examples.hypervolume` | A worked two-dimensional hypervolume |
-| `python -m examples.comparison` | [Compare two compression algorithms](https://github.com/thieu1995/pfevaluator/blob/dev/1.2.0/docs/comparison.rst) |
+| `python -m examples.comparison` | [Compare two compression algorithms](https://pfevaluator.readthedocs.io/en/stable/comparison.html) |
 | `python -m examples.full` | Analyze 40 trials and regenerate `examples/results/full_trials.csv` |
 
 Examples and input CSV files live in the source repository and are excluded

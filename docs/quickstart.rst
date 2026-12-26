@@ -4,16 +4,21 @@ Getting started
 Installation
 ------------
 
-Use Python 3.10 or later. To try the development version, run these commands
-from the repository root on branch ``dev/1.2.0``.
+Use Python 3.10 or later. Install the release from PyPI.
 
 .. code-block:: console
 
+   $ python -m pip install pfevaluator==1.2.0
+
+The runnable tutorials include data from the source repository.
+To run them, check out the matching release and install it locally.
+
+.. code-block:: console
+
+   $ git clone --branch v1.2.0 --depth 1 https://github.com/thieu1995/pfevaluator.git
+   $ cd pfevaluator
    $ python -m pip install -e .
    $ python -m examples.quickstart
-
-The command ``python -m pip install pfevaluator`` installs the published
-release. Check ``pfevaluator.__version__`` before using the 1.2.0 API.
 
 Prepare a front
 ---------------
