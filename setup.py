@@ -15,7 +15,7 @@ setup(
     long_description_content_type="text/markdown",
     url="https://github.com/thieu1995/pfevaluator",
     download_url="https://github.com/thieu1995/pfevaluator/archive/v1.1.0.zip",
-    packages=find_packages(),
+    packages=find_packages(include=["pfevaluator", "pfevaluator.*"]),
     include_package_data=True,
     license="MIT",
     classifiers=[
@@ -39,7 +39,8 @@ setup(
     ],
     install_requires=[
         'numpy>=1.18.1',
-        'pygmo>=2.13.0'
+        "pygmo>=2.13.0; python_version < '3.10'",
+        "moocore>=0.3.2; python_version >= '3.10'",
     ],
     python_requires='>=3.6',
 )

@@ -1,3 +1,21 @@
+# Unreleased
+
+* Move the 40 trial files to `examples/support_data` and exclude examples from
+  wheel and source packages. Regenerate the example using unique non-dominated
+  fronts, common NDC bounds and a shared HV point 10% beyond the pooled ranges.
+* Preserve equal individuals for RNI and keep one copy in the reference front.
+  Correct ER's denominator, MPFE's direction, disjoint and constant ranges in MS,
+  and nearest-neighbour calculations in S and STE.
+* ONVG now counts distinct non-dominated vectors. Use OTNVG to count distinct
+  reference matches. S, STE and ONVG are also available via `metric_pfront`.
+* Implement NDC and PDI. PDI needs the pooled reference front. Add OTNVG, ONVGR,
+  GD+, IGD+, additive epsilon (EPS) and set coverage (C).
+* Use explicit HV points unchanged. To reproduce the previous offset, add 100
+  to each coordinate before passing it. Keep the offset for inferred points.
+  Use moocore for hypervolume on Python 3.10+ and PyGMO for earlier versions.
+* Public functions raise ValueError for invalid inputs or unknown metric names.
+  Accept the old example typo IDG as IGD. Remove diagnostic printing and process exits.
+
 # Version 1.1.0
 
 ### Change models

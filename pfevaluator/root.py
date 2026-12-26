@@ -1,163 +1,101 @@
-#!/usr/bin/env python
-# ------------------------------------------------------------------------------------------------------%
-# Created by "Thieu" at 04:34, 03/02/2021                                                               %
-#                                                                                                       %
-#       Email:      nguyenthieu2102@gmail.com                                                           %
-#       Homepage:   https://www.researchgate.net/profile/Nguyen_Thieu2                                  %
-#       Github:     https://github.com/thieu1995                                                        %
-# ------------------------------------------------------------------------------------------------------%
+"""Common validation and Pareto dominance for minimisation problems."""
 
-from numpy import all, any, ndarray, array, isfinite, isnan, zeros, where
-from numpy import max as np_max
+import numpy as np
 
 
 class Root:
-    """
-        This class is Abstract class for all other class to inherit
-    """
+    """Store optional default fronts. Explicit method arguments take precedence."""
 
-    def __init__(self, pareto_front=None, reference_front=None):
-        """
-        :param pareto_front: list/tuple or 2d-array (matrix) of non-dominated front (pareto front obtained from your test case)
-        :param reference_front: list/tuple or 2d-array (matrix) of True pareto-front or your appropriate front you wish to be reference front
-        """
-        self.messages = []
-        self.flag = True
-        self.n_objs = 0
-        # When creating object, you can pass pareto front with different size, or even None. It wont effect the program
-        # But when you calling the function, if you pass None or front with different size --> this flag will be triggered
-
+    def __init__(self, pareto_front=None, reference_front=None, *, pareto_fronts=None, reference_fronts=None):
+        # Older pfront and tpfront constructors used plural keyword arguments.
+        if pareto_front is None:
+            pareto_front = pareto_fronts
+        if reference_front is None:
+            reference_front = reference_fronts
         self.pareto_front = self.check_convert_front(pareto_front)
         self.reference_front = self.check_convert_front(reference_front)
 
-    def check_convert_front(self, front=None, converted_type="float64"):
+    @staticmethod
+    def check_convert_front(front=None, converted_type="float64"):
         if front is None:
             return None
-        else:
-            if type(front) in [list, tuple]:
-                front_temp = array(front)
-                if type(front_temp[0]) is not ndarray:
-                    self.messages.append("Some points in your front have different size. Please check again")
-                    self.flag = False
-                    return None
-                else:
-                    front_temp = front_temp.astype(converted_type)
-                    check_none = isnan(front_temp).any()
-                    check_infinite = isfinite(front_temp).all()
-                    if check_none or not check_infinite:
-                        self.messages.append("Some points in your front contain None/Infinite value. Please check again")
-                        self.flag = False
-                        return None
-                    else:
-                        return front_temp
-            if type(front) is ndarray:
-                return front
+        try:
+            values = np.asarray(front, dtype=converted_type)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Expected a rectangular matrix of objective values") from exc
+        if values.ndim != 2 or not values.size or not np.isfinite(values).all():
+            raise ValueError("Expected a non-empty, finite 2D front")
+        return values
 
-    def print_messages(self):
-        for msg in self.messages:
-            print(msg)
-
-    def check_hypervolume_point(self, hv_point=None):
-        if hv_point is None:
-            self.messages.append("Need Hypervolume point to calculate Volume. Please set its values")
-            self.print_messages()
-            exit(0)
-
-    def dominates(self, fit_a, fit_b):
-        return all(fit_a <= fit_b) and any(fit_a < fit_b)
-
-    def find_dominates_list(self, fit_matrix=None):
-        size = len(fit_matrix)
-        list_dominated = zeros(size)  # 0: non-dominated, 1: dominated by someone
-        for i in range(0, size):
-            list_dominated[i] = 0
-            for j in range(0, i):
-                if any(fit_matrix[i] != fit_matrix[j]):
-                    if self.dominates(fit_matrix[i], fit_matrix[j]):
-                        list_dominated[j] = 1
-                    elif self.dominates(fit_matrix[j], fit_matrix[i]):
-                        list_dominated[i] = 1
-                        break
-                else:
-                    list_dominated[j] = 1
-                    list_dominated[i] = 1
-        return list_dominated
+    def _front(self, front=None):
+        values = self.pareto_front if front is None else self.check_convert_front(front)
+        if values is None:
+            raise ValueError("An obtained front is required")
+        return values
 
     def get_pareto_front_reference_front(self, pareto_front=None, reference_front=None, metric=None):
-        reference_front = self.check_convert_front(reference_front)
-        pareto_front = self.check_convert_front(pareto_front)
-        if self.reference_front is None:
-            if reference_front is None:
-                self.messages.append(f'To calculate {metric} you need Reference front')
-                self.print_messages()
-                exit(0)
-            else:
-                if self.pareto_front is None:
-                    if pareto_front is None:
-                        self.messages.append(f'To calculate {metric} you need Pareto front obtained from yor test case')
-                        self.print_messages()
-                        exit(0)
-                    else:
-                        return pareto_front, reference_front
-                else:
-                    if pareto_front is None:
-                        return self.pareto_front, reference_front
-                    else:
-                        return pareto_front, reference_front
-        else:
-            if reference_front is None:
-                if self.pareto_front is None:
-                    if pareto_front is None:
-                        self.messages.append(f'To calculate {metric} you need Pareto front obtained from yor test case')
-                        self.print_messages()
-                        exit(0)
-                    else:
-                        return pareto_front, self.reference_front
-                else:
-                    if pareto_front is None:
-                        return self.pareto_front, self.reference_front
-                    else:
-                        return pareto_front, self.reference_front
-            else:
-                if self.pareto_front is None:
-                    if pareto_front is None:
-                        self.messages.append(f'To calculate {metric} you need Pareto front obtained from yor test case')
-                        self.print_messages()
-                        exit(0)
-                    else:
-                        return pareto_front, reference_front
-                else:
-                    if pareto_front is None:
-                        return self.pareto_front, reference_front
-                    else:
-                        return pareto_front, reference_front
+        obtained = self._front(pareto_front)
+        reference = self.reference_front if reference_front is None else self.check_convert_front(reference_front)
+        if reference is None:
+            raise ValueError(f"{metric or 'This metric'} requires a reference front")
+        if obtained.shape[1] != reference.shape[1]:
+            raise ValueError("Fronts must have the same number of objectives")
+        return obtained, reference
 
-    def find_reference_front(self, solutions=None):     # List of non-dominated solutions
-        list_solutions = self.check_convert_front(solutions)
-        list_dominated = self.find_dominates_list(list_solutions)
-        return list_solutions[where(list_dominated == 0)]
+    @staticmethod
+    def dominates(fit_a, fit_b):
+        a, b = np.asarray(fit_a), np.asarray(fit_b)
+        return np.all(a <= b) and np.any(a < b)
 
-    def find_reference_point(self, solutions=None):     # The maximum single point in all dimensions
-        list_solutions = self.check_convert_front(solutions)
-        return np_max(list_solutions, axis=0)
+    def find_dominates_list(self, fit_matrix=None):
+        """Mark strictly dominated rows. Equal individuals do not dominate each other."""
+        points = self._front(fit_matrix)
+        dominated = np.zeros(len(points), dtype=bool)
+        for i, point in enumerate(points):
+            if not dominated[i]:
+                dominated |= np.all(point <= points, axis=1) & np.any(point < points, axis=1)
+        return dominated
+
+    def find_reference_front(self, solutions=None):
+        """Keep one copy of each non-dominated vector in first occurrence order."""
+        points = self._front(solutions)
+        front = points[~self.find_dominates_list(points)]
+        _, indices = np.unique(front, axis=0, return_index=True)
+        return front[np.sort(indices)]
+
+    def find_reference_point(self, solutions=None):
+        return self._front(solutions).max(axis=0)
+
+    def _metric_methods(self, names):
+        """Map public abbreviations and long names to the same bound methods."""
+        methods = {}
+        for alias in dir(type(self)):
+            if alias.isupper():
+                method = getattr(self, alias)
+                if callable(method):
+                    methods[alias] = methods[method.__name__] = method
+        for alias, name in (("GD+", "GD_PLUS"), ("IGD+", "IGD_PLUS"), ("IDG", "IGD")):
+            if name in methods:
+                methods[alias] = methods[name]
+        for name in names:
+            if name not in methods:
+                raise ValueError(f"Unknown metric {name!r} for {type(self).__module__}")
+            yield name, methods[name]
+
+    def _evaluate(self, metrics, options=None, **common):
+        results = {}
+        for name, method in self._metric_methods(metrics):
+            params = options.get(method.__name__, {}) if options else {}
+            results[name] = method(**common, **params)
+        return results
 
     def get_metrics_by_name(self, *func_names):
-        temp = []
-        for idx, func_name in enumerate(func_names):
-            obj = getattr(self, func_name)
-            temp.append(obj())
-        return temp
+        return self.get_metrics_by_list(func_names)
 
     def get_metrics_by_list(self, func_name_list=None, func_para_list=None):
-        temp = []
-        for idx, func_name in enumerate(func_name_list):
-            obj = getattr(self, func_name)
-            if func_para_list is None:
-                temp.append(obj())
-            else:
-                if len(func_name_list) != len(func_para_list):
-                    print("Failed! Different length between functions and parameters")
-                    exit(0)
-                temp.append(obj(**func_para_list[idx]))
-        return temp
-
+        if func_para_list is None:
+            func_para_list = [{} for _ in func_name_list]
+        if len(func_name_list) != len(func_para_list):
+            raise ValueError("Different numbers of metrics and parameter dictionaries")
+        methods = self._metric_methods(func_name_list)
+        return [method(**kwargs) for (_, method), kwargs in zip(methods, func_para_list)]

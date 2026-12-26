@@ -1,8 +1,8 @@
 # pfevaluator: A library for evaluating performance metrics of Pareto fronts in multiple/many objective optimization problems
 
 
-[![GitHub release](https://img.shields.io/badge/release-1.4.3-yellow.svg)](https://github.com/thieu1995/pfpfevaluator/releases)
-[![Wheel](https://img.shields.io/pypi/wheel/gensim.svg)](https://pypi.python.org/pypi/pfevaluator) 
+[![GitHub release](https://img.shields.io/github/v/release/thieu1995/pfevaluator)](https://github.com/thieu1995/pfevaluator/releases)
+[![Wheel](https://img.shields.io/pypi/wheel/pfevaluator.svg)](https://pypi.python.org/pypi/pfevaluator)
 [![PyPI version](https://badge.fury.io/py/pfevaluator.svg)](https://badge.fury.io/py/pfevaluator)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/pfevaluator.svg)
 ![PyPI - Status](https://img.shields.io/pypi/status/pfevaluator.svg)
@@ -22,93 +22,105 @@
 >  --- [Thieu Nguyen](https://www.researchgate.net/profile/Thieu_Nguyen6)
 ---
 
-## Introduction
+## Quick start
 
+pfevaluator compares solutions from multi-objective optimisation runs. Each row is
+an objective vector. All objectives are minimised. Negate maximisation columns in
+every front and in the HV point before evaluation. Use the same units and scaling
+across runs, especially when comparing distance and volume measures.
 
-### Dependencies
-* Python (>= 3.6)
-* Numpy (>= 1.18.1)
-* pygmo (>= 2.13.0) 
+Install the [published release](https://pypi.org/project/pfevaluator/) with
+`pip install pfevaluator`. To use the metrics in this checkout, run
+`python -m pip install -e .` from the repository root. The package uses NumPy
+and a hypervolume backend (moocore on Python 3.10+, PyGMO on older Python).
 
-### User installation
-Install the [current PyPI release](https://pypi.python.org/pypi/pfevaluator):
-```bash
-pip install pfevaluator     
+```python
+import pfevaluator as pf
+
+run_a = [[1, 4], [2, 2], [4, 1], [4, 4]]
+run_b = [[1, 3], [3, 1]]
+reference = pf.find_reference_front(run_a + run_b)
+obtained = pf.find_reference_front(run_a)
+
+print(pf.metric_front(run_a, ["RNI", "PDI"], reference))
+print(pf.metric_pfront(obtained, ["S", "NDC"], bins=10, bounds=([1, 1], [4, 4])))
+print(pf.metric_tpfront(obtained, reference, ["GD", "IGD+", "EPS", "C"]))
+print(pf.metric_volume(obtained, reference, ["HV", "HAR"], hv_point=[5, 5]))
 ```
 
-Or install the development version from GitHub:
-```bash
-pip install git+https://github.com/thieu1995/pfevaluator
-```
+Use a known Pareto front when available. Otherwise, pool all runs and call
+`find_reference_front` on the combined 2D matrix to obtain an empirical reference.
+The function keeps the first copy of each non-dominated vector. For NumPy arrays,
+pool runs with `np.vstack`. A pooled reference depends on the runs included.
 
-### Pareto front Performance Metrics
+## Choosing an indicator
 
-##### Closeness: Metrics Measuring the Closeness of the Solutions to the True Pareto Front
-1. GD: Generational Distance
-2. IGD: Inverted Generational Distance
-3. MPFE: Maximum Pareto Front Error
+In the table, A is the obtained front and R is the reference front. Pass
+non-empty finite matrices with the same objective order. Use `find_reference_front`
+to remove dominated and duplicate vectors before evaluating a front. Distance metrics
+use the rows supplied, including duplicates. Membership tests use exact equality.
 
-##### Closeness - Diversity: Metrics Measuring the Closeness of the Solutions to the True Pareto Front
-1. HV: Hyper Volume (Using Different Library)
-2. HAR: Hyper Area Ratio (Using Different Library)
+| API | Indicator | Interpretation |
+| --- | --- | --- |
+| `metric_front` | RNI | Fraction of the population that is non-dominated. Equal individuals are counted separately. |
+| | PDI | Fraction of the distinct pooled reference vectors contributed by this run. Pass the pooled front as `reference_front`. Shared vectors count for each contributing run. |
+| `metric_pfront` | ONVG | Number of distinct non-dominated vectors in A. |
+| | UD | 1 divided by 1 plus the sample deviation of neighbour counts within a Euclidean radius (`xichma_shared=100`). Higher means more uniform counts. |
+| | NDC | Number of occupied grid cells. Each objective has `bins=10` intervals by default. Supply common `bounds=(lower, upper)` across runs or each front uses its own range. Upper endpoints belong to the last cell. |
+| | S | Schott spacing, the sample standard deviation of nearest-neighbour Manhattan distances within A. Lower means more uniform spacing. |
+| | STE | Sample variance of nearest-neighbour Euclidean distances within A divided by the sum of objective ranges. Lower is better. |
+| `metric_tpfront` | ER | Fraction of rows of A missing from R. Lower is better. |
+| | OTNVG | Number of distinct vectors in both A and R. |
+| | ONVGR | ONVG(A) divided by ONVG(R). This can exceed 1 and does not measure overlap. |
+| | MS | Root mean square of the fractions of each reference range covered by A. Disjoint ranges contribute zero. A constant reference objective contributes one if covered and zero otherwise. |
+| | GD, IGD | Euclidean nearest distances from A to R and R to A respectively. Lower is better. |
+| | MPFE | Largest Euclidean distance from a point in A to its nearest point in R. Lower is better. |
+| | GD+, IGD+ | Mean nearest distances in the same directions, penalising only objectives on which A is worse. Lower is better. |
+| | EPS | Additive epsilon, the maximum over r in R of the minimum over a in A of max(a − r). Lower is better and negative values are possible. |
+| | C | Set coverage, the fraction of R weakly dominated by A, including ties. Higher is better. Swapping the arguments changes the question. |
+| `metric_volume` | HV | Dominated hypervolume bounded by a common point. Higher is better. Pass `None` for the reference front if only HV is needed. |
+| | HAR | HV(A) divided by HV(R) at the same point. Requires a nonzero HV(R). |
 
-##### Distribution: Metrics Focusing on Distribution of the Solutions
-1. UD: Uniform Distribution
-2. S: Spacing
-3. STE: Spacing To Extend
-4. NDC: Number of Distinct Choices (Not Implemented Yet)
+### Conventions and compatibility
 
-##### Ratio: Metrics Assessing the Number of Pareto Optimal Solutions in the Set
-1. RNI: Ratio of Non-dominated Individuals
-2. ER: Error Ratio
-3. ONVG: Overall Non-dominated Vector Generation
-4. PDI: Pareto Dominance Indicator (Not Implemented Yet)
+* GD and IGD retain the original normalisation `sqrt(sum(d**2)) / n`, where
+  n is the size of the source front. GD+ and IGD+ use the arithmetic mean
+  of the nearest distances computed with `norm(max(a - r, 0))` componentwise.
+  The class aliases are `GD_PLUS` and `IGD_PLUS`. The old example spelling
+  `IDG` is accepted as an alias for `IGD`.
+* S, STE and ONVG still work through `metric_tpfront`. A singleton has
+  S = STE = 0 and UD = 1 by convention. STE is also zero for zero extent.
+  Interpret these values alongside ONVG.
+* An explicit `hv_point` is used as given. It must be at least as large as
+  every evaluated vector in each objective. When only `all_fronts` is given,
+  the legacy default is the componentwise maximum plus 100. Prefer an
+  explicit, shared point chosen for the scale of the problem.
+* Invalid fronts, unsupported metric names and missing required inputs raise
+  `ValueError` through the public functions. See [the change log](ChangeLog.md)
+  before comparing results with version 1.1.0.
 
-##### Spread: Metrics Concerning Spread of the Solutions
-1. MS: Maximum Spread 
+### Development
 
+Run `python -m unittest discover -s tests` for the metric tests and
+`python -m examples.full` for the [40-run comparison](examples/full.py).
+The script reads `examples/support_data` and regenerates
+`examples/results/full_trials.csv`. The example files are available in the
+source repository and excluded from the installation archives.
 
-### Examples
-```code 
+`root.py` handles validation, dominance and metric lookup. Each public
+`metric_*` function wraps the corresponding module's `Metric` class.
+To add a metric, implement its method and uppercase alias on the class
+with the required inputs, then add an analytic test and document its convention.
 
-+ front: the file contains class Metric for evaluating all posible solution (population of obtained fronts).
-+ pfront (Pareto front): the file contains class Metric for evaluating the obtained front from each test case.
-+ tpfront: (True pareto front): the file contains class Metric for evaluating the obtained front and True pareto front
- (Reference front). Means, you need to pass the Reference front in this class.
+### Formula references
 
-+ True pareto front (Reference front) can be obtained by:
-    1) You provide it (If you know the True Pareto front for your problem)
-    2) Calculate from all possible fronts obtained from all test case.
-        + Assumption you have N1 algorithms to test. 
-        + Each algorithm give you a Obtained front. 
-        + Each algorithm you run N2 independent trials --> Number of all possible fronts: N1 * N2 
-        + Pass all N1*N2 front in our function to calculate the Non-donminated Solutions (Reference front
- - Approximate Pareto front - True Pareto front)
-
-
-import pfevaluator
-
-## Some avaiable performance metrics for evaluate each type of Pareto front.
-pfront_metrics = ["UD", "NDC"]
-tpfront_metrics = ["ER", "ONVG", "MS", "GD", "IDG", "MPFE", "S", "STE"]
-volume_metrics = ["HV", "HAR"]
-
-pm = pfevaluator.metric_pfront(obtained_front, pfront_metrics)              # Evaluate for each algorithm in each trial
-tm = pfevaluator.metric_tpfront(obtained_front, reference_front, tpfront_metrics)        # Same above
-vm = pfevaluator.metric_volume(obtained_front, reference_front, volume_metrics, None, all_fronts=matrix_fitness)
-
-## obtained_front: is your front you found in each test case (each trial of each algorithm)
-## reference_front (True Pareto front): is your True Pareto front of your problem.
-##      If you don't know your True Pareto front, do the above step to get it from population of obtained fronts.
-##      Using this function: reference_front = pfevaluator.find_reference_front(matrix_fitness)
-##          matrix_fitness is all of your fronts in all test cases.
-
-## The results is dict such as:     pm = { "UD": 0.2, "NDC": 0.1 } 
-
-```
-
-* The full test case in the file: examples/full.py
-
+* [Distance conventions and IGD+](https://mlopez-ibanez.github.io/eaf/reference/igd.html)
+* [Cardinality metrics and error ratio](https://informs-sim.org/wsc23papers/188.pdf#page=9)
+* [NDC and Schott spacing, sections 3.3.6 and 3.3.8](https://www.mii.lt/files/doc/lt/doktorantura/apgintos_disertacijos/mii_dis_2016_jancauskas.pdf#page=110)
+* [Uniform distribution](https://wwwp.uniriotec.br/cristinabicharra/wp-content/uploads/sites/16/2019/10/2017-Daniel-Cinalli.pdf#page=73)
+* [Spacing-to-extent ratio](https://link.springer.com/article/10.1007/s44196-025-00972-8)
+* [Dominance and contribution indicators](https://pure-oai.bham.ac.uk/ws/portalfiles/portal/57367911/Quality_evaluation.pdf#page=8)
+* [Additive epsilon](https://www.sop.tik.ee.ethz.ch/publicationListFiles/zk2004a.pdf#page=3)
 
 ### Important links
 
