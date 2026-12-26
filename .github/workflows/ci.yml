@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "dev/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} / ${{ matrix.numpy }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        numpy: ["numpy"]
+        include:
+          - python: "3.10"
+            numpy: "numpy==1.23.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install with runtime dependencies only
+        run: python -m pip install . '${{ matrix.numpy }}'
+      - name: Test installed package outside the source import path
+        run: python -I -m unittest discover -s "$GITHUB_WORKSPACE/tests" -v
+
+  quality:
+    name: Coverage, benchmarks, docs and distributions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install '.[test,docs]' build
+      - name: Run all tests including moocore cross-checks
+        run: |
+          python -c "import moocore"
+          python -m coverage run -m unittest discover -s tests -v
+      - name: Report coverage and enforce the configured threshold
+        shell: bash
+        run: |
+          python -m coverage xml --fail-under=0
+          python -m coverage html --fail-under=0
+          python -m coverage report --format=markdown | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload coverage reports
+        if: always() && hashFiles('coverage.xml') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage
+          path: |
+            coverage.xml
+            htmlcov/
+      - name: Measure performance
+        shell: bash
+        run: |
+          python -m benchmarks --json benchmark-results.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload benchmark samples
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: benchmarks
+          path: benchmark-results.json
+      - name: Build and test the documentation
+        run: |
+          python -m sphinx -W -b html docs docs/_build/html
+          python -m sphinx -W -b doctest docs docs/_build/doctest
+      - name: Build sdist and wheel
+        run: python -m build

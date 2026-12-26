@@ -1,6 +1,7 @@
 # pfevaluator: A library for evaluating performance metrics of Pareto fronts in multiple/many objective optimization problems
 
 
+[![CI](https://github.com/thieu1995/pfevaluator/actions/workflows/ci.yml/badge.svg?branch=dev%2F1.2.0)](https://github.com/thieu1995/pfevaluator/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/thieu1995/pfevaluator)](https://github.com/thieu1995/pfevaluator/releases)
 [![Wheel](https://img.shields.io/pypi/wheel/pfevaluator.svg)](https://pypi.python.org/pypi/pfevaluator)
 [![PyPI version](https://badge.fury.io/py/pfevaluator.svg)](https://badge.fury.io/py/pfevaluator)
@@ -126,6 +127,35 @@ python -m sphinx -W -b doctest docs docs/_build/doctest
 Open `docs/_build/html/index.html` in a browser. Try the annotated scripts with
 `python -m examples.quickstart`, `python -m examples.mixed_objectives`
 and `python -m examples.hypervolume`.
+
+### CI, coverage and performance
+
+[GitHub Actions](https://github.com/thieu1995/pfevaluator/actions/workflows/ci.yml)
+tests the installed package on Python 3.10 through 3.15 with the latest compatible
+NumPy, plus Python 3.10 with NumPy 1.23.0. These runtime-only jobs skip two
+optional cross-checks. The Python 3.12 quality job runs the complete suite
+with moocore and builds both the documentation and distributions.
+
+Run these commands from a checkout to reproduce the reports locally.
+
+```bash
+python -m pip install -e ".[test]"
+python -m coverage run -m unittest discover -s tests
+python -m coverage report
+python -m coverage html
+python -m benchmarks --seed 2026 --repeats 7 --json benchmark-results.json
+```
+
+Open `htmlcov/index.html` to inspect missed lines and branches. The combined
+coverage threshold for `pfevaluator` is 95%. The CI job summary shows coverage
+and timings. Download the `coverage` and `benchmarks` artifacts for the full reports.
+
+Benchmarks time front extraction, GD, IGD+, spacing and exact HV in 2–6 dimensions.
+Input creation and evaluator construction happen before timing. Each workload
+warms up, calibrates a batch size and reports per-call times in milliseconds.
+The JSON includes the raw samples, seed, platform and versions. Compare medians
+on the same machine with matching dependencies, inputs and repeat counts.
+Hosted runner timings are informational and have no pass/fail threshold.
 
 ### Development
 
