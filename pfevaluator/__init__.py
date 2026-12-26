@@ -22,8 +22,8 @@ def metric_pfront(front, metrics: list, *, bins=10, bounds=None, xichma_shared=1
     obj = _pfront.Metric(front)
     return obj._evaluate(
         metrics, options={
-            "number_of_distinct_choices": dict(bins=bins, bounds=bounds),
-            "uniform_distribution": dict(xichma_shared=xichma_shared),
+            "number_of_distinct_choices": {"bins": bins, "bounds": bounds},
+            "uniform_distribution": {"xichma_shared": xichma_shared},
         }
     )
 

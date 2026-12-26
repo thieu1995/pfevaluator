@@ -66,7 +66,8 @@ class ParetoEvaluator:
         if r is not None and r.shape[1] != size:
             raise ValueError("Fronts must have the same number of objectives")
         if not isinstance(normalize, (bool, np.bool_)):
-            raise ValueError("normalize must be a boolean")
+            # Keep the same public exception as the other invalid evaluator options.
+            raise ValueError("normalize must be a boolean")  # noqa: TRY004
         signs = _signs(directions, size)
         lower, upper = a.min(axis=0), a.max(axis=0)
         if r is not None:

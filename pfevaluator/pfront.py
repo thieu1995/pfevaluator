@@ -118,7 +118,7 @@ class Metric(Root):
         """Pairwise L1 disagreement between oriented losses or their ranks."""
         points = self._front()
         for index in (a, b):
-            if not isinstance(index, (int, np.integer)) or not 0 <= index < points.shape[1]:
+            if isinstance(index, bool) or not isinstance(index, (int, np.integer)) or not 0 <= index < points.shape[1]:
                 raise ValueError("Choose valid objective column indices")
         values = points[:, [a, b]]
         n = len(values)

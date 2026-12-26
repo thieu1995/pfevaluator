@@ -103,6 +103,9 @@ class ParetoEvaluatorTests(unittest.TestCase):
                 self.assertEqual(obj.NDC(bins=2), 2)
 
     def test_complex_coordinates_are_rejected(self):
+        for points in ([[np.complex128(1j)]], [np.array([2j])]):
+            with self.assertRaises(ValueError):
+                ParetoEvaluator(points)
         for key in ("pareto_front", "reference_front", "bounds", "hv_point"):
             args = {"pareto_front": [[0.0]], key: np.array([[1j]])}
             if key == "hv_point":

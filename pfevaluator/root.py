@@ -3,6 +3,18 @@
 import numpy as np
 
 
+def _real_array(values, dtype="float64"):
+    """Validate before casting, including complex scalars nested in Python lists."""
+    # Object conversion for sequences also lets us reject ragged input without
+    # triggering NumPy 1.23's implicit ragged array warning.
+    raw = np.asarray(values, dtype=object if isinstance(values, (list, tuple)) else None)
+    if np.iscomplexobj(raw) or (
+        raw.dtype.kind == "O" and any(isinstance(v, (complex, np.complexfloating)) for v in raw.flat)
+    ):
+        raise ValueError("Expected real objective values")
+    return raw.astype(dtype, copy=False)
+
+
 class Root:
     """Store optional default fronts. Explicit method arguments take precedence."""
 
@@ -20,9 +32,7 @@ class Root:
         if front is None:
             return None
         try:
-            if hasattr(front, "dtype") and np.iscomplexobj(front):
-                raise ValueError("Complex objective values are unsupported")
-            values = np.asarray(front, dtype=converted_type)
+            values = _real_array(front, converted_type)
         except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError("Expected a rectangular matrix of objective values") from exc
         if values.ndim != 2 or not values.size or not np.isfinite(values).all():
@@ -33,9 +43,7 @@ class Root:
     def vector(values, size, name):
         """Validate a vector without silently discarding imaginary coordinates."""
         try:
-            if hasattr(values, "dtype") and np.iscomplexobj(values):
-                raise ValueError
-            vector = np.asarray(values, dtype=float)
+            vector = _real_array(values)
         except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError(f"{name} must be a real vector") from exc
         if vector.shape != (size,) or not np.isfinite(vector).all():

@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from .root import _real_array
 from .volume import _hypervolume
 
 
@@ -61,7 +62,7 @@ def mean_igd_over_time(fronts, references, *, directions="min", bounds=None):
 
 
 def _series(values, name):
-    values = np.asarray(values, dtype=float)
+    values = _real_array(values)
     if values.ndim != 1 or not values.size or not np.isfinite(values).all():
         raise ValueError(f"{name} must be a non-empty finite vector")
     return values
@@ -88,7 +89,7 @@ def first_hitting_time(evaluations, values, target, *, direction="min"):
 
 
 def _times(runtimes):
-    times = np.asarray(runtimes, dtype=float)
+    times = _real_array(runtimes)
     if times.ndim != 1 or not times.size or np.isnan(times).any() or (times < 0).any():
         raise ValueError("Use nonnegative hitting times and positive infinity for misses")
     return times

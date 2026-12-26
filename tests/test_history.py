@@ -18,8 +18,10 @@ from pfevaluator.history import (
 class HistoryTests(unittest.TestCase):
     def test_prefixes(self):
         points = [[1, 2], [2, 3], [3, 4]]
-        options = dict(reference_front=[[2, 4], [1, 1]], directions=["min", "max"],
-                       bounds=([0, 0], [4, 5]), normalize=True, hv_point=[4, 0])
+        options = {
+            "reference_front": [[2, 4], [1, 1]], "directions": ["min", "max"],
+            "bounds": ([0, 0], [4, 5]), "normalize": True, "hv_point": [4, 0],
+        }
         obj = ParetoEvaluator(points, **options)
         names = ["GD", "IGD", "GD_MEAN", "IGD_MEAN", "EPS", "HV"]
         history = obj.evaluate_prefixes(names)
