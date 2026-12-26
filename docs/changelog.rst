@@ -10,7 +10,8 @@ Changelog
 
 .. container:: release-notes
 
-   **Python 3.10+** · **NumPy 1.23+** · **MIT**
+   **Python 3.10+** · **NumPy 1.23+** · **MIT** ·
+   `DOI 10.5281/zenodo.25666669 <https://doi.org/10.5281/zenodo.25666669>`_
 
    ✨ **Compare runs on a shared scale**
 

@@ -5,6 +5,7 @@
 [![Downloads](https://img.shields.io/pypi/dm/pfevaluator?color=036a74)](https://pypi.org/project/pfevaluator/#files)
 [![CI](https://img.shields.io/github/actions/workflow/status/thieu1995/pfevaluator/ci.yml?branch=main&logo=githubactions&logoColor=white)](https://github.com/thieu1995/pfevaluator/actions/workflows/ci.yml)
 [![Documentation](https://readthedocs.org/projects/pfevaluator/badge/?version=stable)](https://pfevaluator.readthedocs.io/en/stable/)
+[![DOI for v1.2.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25666669.svg)](https://doi.org/10.5281/zenodo.25666669)
 [![Python](https://img.shields.io/badge/python-3.10%2B-1e649d?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-MIT-036a74)](https://opensource.org/license/mit)
 
@@ -150,8 +151,26 @@ Hosted runner timings are informational and have no pass/fail threshold.
 * [Dominance and contribution indicators](https://pure-oai.bham.ac.uk/ws/portalfiles/portal/57367911/Quality_evaluation.pdf#page=8)
 * [Additive epsilon](https://www.sop.tik.ee.ethz.ch/publicationListFiles/zk2004a.pdf#page=3)
 
-### Citation
-If you use pfevaluator in your project, please cite this work.
+## Citation
+
+For reproducible experiments with pfevaluator 1.2.0, cite the
+[archived release](https://doi.org/10.5281/zenodo.25666669).
+Use [10.5281/zenodo.25666668](https://doi.org/10.5281/zenodo.25666668)
+to refer to the project across all versions.
+
+```bibtex
+@software{nguyen2026pfevaluator,
+  author    = {Nguyen, Van Thieu},
+  title     = {pfevaluator},
+  version   = {v1.2.0},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25666669},
+  url       = {https://doi.org/10.5281/zenodo.25666669}
+}
+```
+
+### Related publication
 
 ```bibtex
 @article{nguyen2019efficient,

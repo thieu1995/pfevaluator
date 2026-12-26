@@ -3,7 +3,7 @@ pfevaluator |version|
 
 .. container:: project-badges
 
-   |release| |pypi| |downloads| |ci| |python| |license|
+   |release| |pypi| |downloads| |ci| |python| |license| |doi|
 
 .. |release| image:: https://img.shields.io/github/v/release/thieu1995/pfevaluator?logo=github&color=036a74
    :target: https://github.com/thieu1995/pfevaluator/releases
@@ -23,6 +23,9 @@ pfevaluator |version|
 .. |license| image:: https://img.shields.io/badge/license-MIT-036a74
    :target: https://opensource.org/license/mit
    :alt: MIT license
+.. |doi| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.25666669.svg
+   :target: https://doi.org/10.5281/zenodo.25666669
+   :alt: DOI for pfevaluator v1.2.0
 
 .. rubric:: Compare Pareto fronts across optimization runs
 
@@ -77,6 +80,12 @@ one of the two reference solutions is matched or improved.
    api
    migration
    changelog
+
+.. rubric:: Cite pfevaluator
+
+For experiments using version 1.2.0, cite the
+`archived source code <https://doi.org/10.5281/zenodo.25666669>`_.
+Use the `project DOI <https://doi.org/10.5281/zenodo.25666668>`_ for all versions.
 
 `Source code <https://github.com/thieu1995/pfevaluator>`_ ·
 :doc:`Change log <changelog>` ·

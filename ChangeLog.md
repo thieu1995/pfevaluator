@@ -4,7 +4,7 @@
 
 ## [1.2.0](https://github.com/thieu1995/pfevaluator/releases/tag/v1.2.0) · 2026-12-26
 
-**Python 3.10+** · **NumPy ≥ 1.23** · **MIT**
+**Python 3.10+** · **NumPy ≥ 1.23** · **MIT** · [DOI 10.5281/zenodo.25666669](https://doi.org/10.5281/zenodo.25666669)
 
 ### ✨ New API
 
