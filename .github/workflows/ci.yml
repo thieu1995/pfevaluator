@@ -5,13 +5,18 @@ on:
     branches: [main, "dev/**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing release tag (e.g. v1.2.0). Leave empty to run CI only."
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.release_tag }}
+  cancel-in-progress: ${{ !inputs.release_tag }}
 
 jobs:
   test:
@@ -29,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -47,7 +53,20 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Require an existing release tag merged into main
+        if: inputs.release_tag
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main || ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Select main and supply a tag in vMAJOR.MINOR.PATCH format." >&2
+            exit 1
+          fi
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$TAG^{commit}")"
+          git merge-base --is-ancestor HEAD "$GITHUB_SHA"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
@@ -87,7 +106,64 @@ jobs:
         run: |
           python -m build
           python -m twine check --strict dist/*
+      - name: Verify the version and extract the release notes
+        if: inputs.release_tag
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          version="${TAG#v}"
+          test -f "dist/pfevaluator-$version-py3-none-any.whl"
+          test -f "dist/pfevaluator-$version.tar.gz"
+          archives=(dist/*)
+          test "${#archives[@]}" -eq 2
+          awk -v version="$version" '
+            /^## / { if (found) exit; found = index($0, "## [" version "]") == 1; next }
+            found && /^---$/ { exit }
+            found { print }
+          ' ChangeLog.md > release-notes.md
+          test -s release-notes.md
+          echo '[Comparison report](https://pfevaluator.readthedocs.io/en/stable/comparison.html) · [Migration guide](https://pfevaluator.readthedocs.io/en/stable/migration.html)' >> release-notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.release_tag
+        with:
+          name: release
+          if-no-files-found: error
+          path: |
+            dist/
+            release-notes.md
       - name: Run optional cross-library example
         run: |
           python -m pip install -r examples/comparison/requirements.txt
           python -m examples.comparison --check
+
+  github-release:
+    name: Publish the verified tag and archives on GitHub
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
+    needs: [test, quality]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "pfevaluator $TAG" --notes-file release-notes.md dist/*
+
+  pypi:
+    name: Publish the same archives to PyPI
+    needs: github-release
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
