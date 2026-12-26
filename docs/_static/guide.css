@@ -1,0 +1,40 @@
+.wy-nav-content { max-width: 1000px; }
+.wy-side-nav-search, .wy-nav-top { background-color: #075f68; }
+.wy-menu-vertical .caption { color: #81d8da; }
+.rst-content .project-badges p, .rst-content .guide-links p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    align-items: center;
+}
+.rst-content .project-badges img { height: 20px; }
+.rst-content .project-badges a { line-height: 1; }
+.rst-content .guide-links a {
+    padding: .5rem .85rem;
+    color: #075f68;
+    border: 1px solid #90bbc0;
+    border-radius: .3rem;
+    font-weight: bold;
+}
+.rst-content .guide-links a:first-child, .rst-content .guide-links a:hover {
+    background: #075f68;
+    color: white;
+}
+.rst-content .guide-links a:focus-visible { outline: 3px solid #d8781b; }
+.rst-content .wy-table-responsive table td,
+.rst-content .wy-table-responsive table th {
+    white-space: normal;
+    vertical-align: top;
+}
+.rst-content .wy-table-responsive table td p { line-height: 1.5; }
+.rst-content .wy-table-responsive table td { min-width: 6rem; }
+.rst-content .wy-table-responsive table { width: 100%; }
+.rst-content .release-notes {
+    border-left: .25rem solid #90bbc0;
+    padding-left: 1.15rem;
+    margin-bottom: 2rem;
+}
+.rst-content .release-notes strong { color: #075f68; }
+.rst-content .release-notes p:has(+ p):has(> strong:first-child) {
+    margin-bottom: .35rem;
+}

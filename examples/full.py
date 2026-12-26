@@ -1,64 +1,57 @@
-#!/usr/bin/env python
-# ------------------------------------------------------------------------------------------------------%
-# Created by "Thieu" at 18:21, 05/02/2021                                                               %
-#                                                                                                       %
-#       Email:      nguyenthieu2102@gmail.com                                                           %
-#       Homepage:   https://www.researchgate.net/profile/Nguyen_Thieu2                                  %
-#       Github:     https://github.com/thieu1995                                                        %
-# ------------------------------------------------------------------------------------------------------%
+"""Compare four algorithms over ten trials each. Run with python -m examples.full."""
 
-from numpy import zeros, vstack
-from pandas import DataFrame, read_csv
-from os import getcwd
+import csv
 from pathlib import Path
-import pfevaluator
 
-basedir = Path(getcwd()).parent.absolute()
+import numpy as np
 
-models = ["NSGA-II", "NSGA-III", "MO-ALO", "MO-SSA"]
-filename = "100_50_100-results.csv"
-trial_max = 10
+import pfevaluator as pf
 
-## Load all results to find reference front
-matrix_fitness = zeros((1, 3))
-for model in models:
-    for trial in range(0, trial_max):
-        filepath = f'{basedir}/pfevaluator/support_data/{model}/{trial}/{filename}'
-        df = read_csv(filepath, usecols=["Power", "Latency", "Cost"])
-        matrix_fitness = vstack((matrix_fitness, df.values))
-matrix_fitness = matrix_fitness[1:]
-reference_front = pfevaluator.find_reference_front(matrix_fitness)
+HERE = Path(__file__).resolve().parent
+MODELS = ["NSGA-II", "NSGA-III", "MO-ALO", "MO-SSA"]
 
-front_metrics = ["RNI", "PDI"]
-pfront_metrics = ["UD", "NDC"]
-tpfront_metrics = ["ER", "ONVG", "MS", "GD", "IDG", "MPFE", "S", "STE"]
-volume_metrics = ["HV", "HAR"]
-cols = ["Model", "Trial", "UD", "NDC", "ER", "ONVG", "MS", "GD", "IDG", "MPFE", "S", "STE", "HV", "HAR"]
 
-## For each model and each trial, calculate its performance metrics
-results_full_trials = []
-fm = pfevaluator.metric_front(matrix_fitness, front_metrics)        # All possible front obtained in all algorithms
-for model in models:
-    for trial in range(0, trial_max):
-        filepath = f'{basedir}/pfevaluator/support_data/{model}/{trial}/{filename}'
-        df = read_csv(filepath, usecols=["Power", "Latency", "Cost"])
-        front = df.values
-        pm = pfevaluator.metric_pfront(front, pfront_metrics)                       # Evaluate for each algorithm in each trial
-        tm = pfevaluator.metric_tpfront(front, reference_front, tpfront_metrics)    # Same above
-        vm = pfevaluator.metric_volume(front, reference_front, volume_metrics, None, all_fronts=matrix_fitness)
+def load_trials():
+    # Select columns by name so an ID column never becomes an objective.
+    # All three objectives in this dataset are minimized.
+    for model in MODELS:
+        for trial in range(10):
+            path = HERE / "support_data" / model / str(trial) / "100_50_100-results.csv"
+            data = np.genfromtxt(path, delimiter=",", names=True)
+            points = np.column_stack([data[name] for name in ("Power", "Latency", "Cost")])
+            yield model, trial, points
 
-        # pm = {"UD": 0.5, "NDC": 0.3}
-        temp = [model, trial, ]
-        for metric in pfront_metrics:
-            temp.append(pm[metric])
-        for metric in tpfront_metrics:
-            temp.append(tm[metric])
-        for metric in volume_metrics:
-            temp.append(vm[metric])
-        results_full_trials.append(temp)
 
-pathsave = f'{basedir}/examples/results/'
-Path(pathsave).mkdir(parents=True, exist_ok=True)
-df1 = DataFrame(results_full_trials, columns=cols)
-df1.to_csv(f'{pathsave}/full_trials.csv', index=False)
+def evaluate(trials):
+    # Derive the reference and NDC grid once for all 40 trials.
+    pooled = np.vstack([points for _, _, points in trials])
+    reference = pf.find_reference_front(pooled)
+    bounds = pooled.min(axis=0), pooled.max(axis=0)
+    # Use one common point, 10% beyond the observed ranges, for every trial.
+    hv_point = bounds[1] + 0.1 * np.ptp(pooled, axis=0)
+    for model, trial, population in trials:
+        # RNI measures the original population. Computing it after filtering
+        # would always give 1. Use distinct Pareto vectors for the other metrics.
+        rni = pf.ParetoEvaluator(population).RNI()
+        obtained = pf.find_reference_front(population)
+        evaluator = pf.ParetoEvaluator(obtained, reference, bounds=bounds, hv_point=hv_point)
+        row = {"Model": model, "Trial": trial, "RNI": rni}
 
+        # Keep raw units here to reproduce historical comparisons. To report
+        # normalized distances, set normalize=True for every trial above.
+        row.update(evaluator.evaluate([name for name in evaluator.available_metrics if name != "RNI"]))
+        yield row
+
+
+def main():
+    rows = list(evaluate(list(load_trials())))
+    path = HERE / "results" / "full_trials.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as output:
+        writer = csv.DictWriter(output, fieldnames=rows[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+if __name__ == "__main__":
+    main()

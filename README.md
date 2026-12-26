@@ -1,134 +1,159 @@
-# pfevaluator: A library for evaluating performance metrics of Pareto fronts in multiple/many objective optimization problems
+# pfevaluator
 
+[![Release](https://img.shields.io/github/v/release/thieu1995/pfevaluator?logo=github&color=036a74)](https://github.com/thieu1995/pfevaluator/releases)
+[![PyPI](https://img.shields.io/pypi/v/pfevaluator?logo=pypi&logoColor=white&color=1e649d)](https://pypi.org/project/pfevaluator/)
+[![Downloads](https://img.shields.io/pypi/dm/pfevaluator?color=036a74)](https://pypi.org/project/pfevaluator/#files)
+[![CI](https://img.shields.io/github/actions/workflow/status/thieu1995/pfevaluator/ci.yml?branch=main&logo=githubactions&logoColor=white)](https://github.com/thieu1995/pfevaluator/actions/workflows/ci.yml)
+[![Documentation](https://readthedocs.org/projects/pfevaluator/badge/?version=stable)](https://pfevaluator.readthedocs.io/en/stable/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-1e649d?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/license-MIT-036a74)](https://opensource.org/license/mit)
 
-[![GitHub release](https://img.shields.io/badge/release-1.4.3-yellow.svg)](https://github.com/thieu1995/pfpfevaluator/releases)
-[![Wheel](https://img.shields.io/pypi/wheel/gensim.svg)](https://pypi.python.org/pypi/pfevaluator) 
-[![PyPI version](https://badge.fury.io/py/pfevaluator.svg)](https://badge.fury.io/py/pfevaluator)
-![PyPI - Python Version](https://img.shields.io/pypi/pyversions/pfevaluator.svg)
-![PyPI - Status](https://img.shields.io/pypi/status/pfevaluator.svg)
-![PyPI - Downloads](https://img.shields.io/pypi/dm/pfevaluator.svg)
-[![Downloads](https://static.pepy.tech/badge/pfevaluator)](https://pepy.tech/project/pfevaluator)
-![GitHub Release Date](https://img.shields.io/github/release-date/thieu1995/pfevaluator.svg)
-[![Documentation Status](https://readthedocs.org/projects/pfevaluator/badge/?version=latest)](https://pfevaluator.readthedocs.io/en/latest/?badge=latest)
-[![Chat](https://img.shields.io/badge/Chat-on%20Telegram-blue)](https://t.me/+fRVCJGuGJg1mNDg1)
-![GitHub contributors](https://img.shields.io/github/contributors/thieu1995/pfevaluator.svg)
-[![GitTutorial](https://img.shields.io/badge/PR-Welcome-%23FF8300.svg?)](https://git-scm.com/book/en/v2/GitHub-Contributing-to-a-Project)
-[![DOI](https://zenodo.org/badge/280617738.svg)](https://zenodo.org/badge/latestdoi/280617738)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+Compare Pareto fronts across multi-objective optimization runs. Measure
+convergence, diversity, coverage and dominated volume using **NumPy as the
+only runtime dependency**. Use mixed objective directions and a shared
+scale to compare algorithms.
 
+[User guide](https://pfevaluator.readthedocs.io/en/stable/) · [Examples](https://github.com/thieu1995/pfevaluator/tree/v1.2.0/examples) · [Change log](https://github.com/thieu1995/pfevaluator/blob/v1.2.0/ChangeLog.md) · [Issues](https://github.com/thieu1995/pfevaluator/issues)
 
----
-> "Knowledge is power, sharing it is the premise of progress in life. It seems like a burden to someone, but it is the only way to achieve immortality."
->  --- [Thieu Nguyen](https://www.researchgate.net/profile/Thieu_Nguyen6)
----
+## Installation
 
-## Introduction
+Version 1.2.0 requires Python 3.10+ and NumPy 1.23+. Install from
+[PyPI](https://pypi.org/project/pfevaluator/) with
+`python -m pip install -U pfevaluator`. To reproduce the examples for
+this release, use `python -m pip install pfevaluator==1.2.0`.
 
+## Quick start
 
-### Dependencies
-* Python (>= 3.6)
-* Numpy (>= 1.18.1)
-* pygmo (>= 2.13.0) 
+Each row holds one solution. Supply objectives, bounds and the reference
+point in their original units. The example minimizes cost and maximizes quality.
 
-### User installation
-Install the [current PyPI release](https://pypi.python.org/pypi/pfevaluator):
+```python
+from pfevaluator import ParetoEvaluator, find_reference_front
+
+# Cost should decrease, quality should increase.
+directions = ["min", "max"]
+run_a = [[10, 70], [20, 90], [30, 60]]
+run_b = [[10, 80], [20, 90]]
+reference = find_reference_front(run_a + run_b, directions=directions)
+obtained = find_reference_front(run_a, directions=directions)
+
+evaluator = ParetoEvaluator(
+    obtained, reference, directions=directions, normalize=True,
+    bounds=([10, 60], [30, 90]), hv_point=[40, 50],
+)
+print(evaluator.GD())                              # One scalar
+print(evaluator.evaluate(["IGD+", "EPS", "HV"]))  # Named results
+print(evaluator.evaluate({"NDC": {"bins": 5}, "UD": {"radius": 0.2}}))
+print(evaluator.evaluate())                        # All available metrics
+```
+
+With `normalize=True`, every objective is scaled by its range. A constant
+objective uses a divisor of one. Without explicit bounds the two supplied
+fronts determine the range together. Use shared bounds and a common HV point
+to compare runs.
+
+Use a known Pareto front when available. Otherwise, pool all runs and call
+`find_reference_front` on the combined 2D matrix to obtain an empirical reference.
+The function keeps the first copy of each non-dominated vector. For NumPy arrays,
+pool runs with `np.vstack`. A pooled reference depends on the runs included.
+
+## Which indicator should I use?
+
+| Question | Indicator | Interpretation |
+| --- | --- | --- |
+| How many solutions survive? | `RNI`, `ONVG` | Fraction of non-dominated individuals and number of unique non-dominated vectors. |
+| How close are my solutions to the reference? | `GD`, `GD+`, `MPFE` | Lower means closer. MPFE reports the worst nearest distance. |
+| How much of the reference did I miss? | `IGD`, `IGD+`, `EPS` | Lower is better. IGD+ penalizes only worse objectives. |
+| Do I cover another algorithm's solutions? | `C`, `PDI`, `OTNVG`, `ER` | C checks dominance. The others measure exact matches or misses. |
+| How evenly are the solutions spaced? | `S`, `STE`, `UD` | Lower S and STE or higher UD suggest more uniform spacing. |
+| How much of objective space is covered? | `NDC`, `MS`, `HV`, `HAR` | Measure grid occupancy, reference range coverage or dominated volume. |
+
+With a reference front and HV point, `evaluate()` returns **32 default
+scores**. Three additional scores are opt-in. `EPS_MULT` requires positive
+original values. `CR` requires nonzero reverse coverage. `HV_MC` estimates
+volume with a configurable sample count and seed. See the
+[indicator guide](https://pfevaluator.readthedocs.io/en/stable/indicators.html)
+for all definitions, per-row contributions, preferences and histories.
+
+### Conventions
+
+- Use `RNI` **before** filtering a population. Duplicate individuals count
+  separately. `find_reference_front` keeps one copy per non-dominated vector.
+- GD and IGD default to `sqrt(sum(d**2)) / n`. For arithmetic means use
+  `GD_MEAN` and `IGD_MEAN`. GD+ and IGD+ average one-sided distances.
+- `S()` uses the sample standard deviation. `S(ddof=0)` uses the population
+  convention. Specify the neighbour radius for UD in the evaluation units.
+- Use one shared HV point at least as bad as all rows on each objective.
+  The evaluator uses it unchanged. Exact HV can be expensive in many dimensions.
+- The four functional APIs still assume minimization and raw units.
+  Check the [migration guide](https://pfevaluator.readthedocs.io/en/stable/migration.html)
+  before comparing with historical results.
+
+## Examples and documentation
+
+Run the tutorials from the repository root.
+
+| Command | Topic |
+| --- | --- |
+| `python -m examples.quickstart` | Single indicators and batches |
+| `python -m examples.mixed_objectives` | Comparing runs with shared bounds |
+| `python -m examples.hypervolume` | A worked two-dimensional hypervolume |
+| `python -m examples.comparison` | [Compare two compression algorithms](https://pfevaluator.readthedocs.io/en/stable/comparison.html) |
+| `python -m examples.full` | Analyze 40 trials and regenerate `examples/results/full_trials.csv` |
+
+Examples and input CSV files live in the source repository and are excluded
+from release archives. To build the documentation locally, run
+
 ```bash
-pip install pfevaluator     
+python -m pip install -e ".[docs]"
+python -m sphinx -W -b html docs docs/_build/html
+python -m sphinx -W -b doctest docs docs/_build/doctest
 ```
 
-Or install the development version from GitHub:
+Open `docs/_build/html/index.html` in a browser.
+
+## Development
+
+[GitHub Actions](https://github.com/thieu1995/pfevaluator/actions/workflows/ci.yml)
+tests the installed package on Python 3.10 through 3.15 with the latest compatible
+NumPy, plus Python 3.10 with NumPy 1.23.0. CI also checks the documentation,
+example comparisons and distribution archives.
+
+Run these commands from a checkout to reproduce the reports locally.
+
 ```bash
-pip install git+https://github.com/thieu1995/pfevaluator
+python -m pip install -e ".[test]"
+python -m coverage run -m unittest discover -s tests
+python -m coverage report
+python -m coverage html
+python -m benchmarks --seed 2026 --repeats 7 --json benchmark-results.json
 ```
 
-### Pareto front Performance Metrics
+Open `htmlcov/index.html` to inspect missed lines and branches. The combined
+coverage threshold for `pfevaluator` is 95%. The CI job summary shows coverage
+and timings. Download the `coverage` and `benchmarks` artifacts for the full reports.
 
-##### Closeness: Metrics Measuring the Closeness of the Solutions to the True Pareto Front
-1. GD: Generational Distance
-2. IGD: Inverted Generational Distance
-3. MPFE: Maximum Pareto Front Error
+Benchmarks time front extraction, GD, IGD+, spacing and exact HV in 2–6 dimensions.
+Input creation and evaluator construction happen before timing. Each workload
+warms up, calibrates a batch size and reports per-call times in milliseconds.
+The JSON includes the raw samples, seed, platform and versions. Compare medians
+on the same machine with matching dependencies, inputs and repeat counts.
+Hosted runner timings are informational and have no pass/fail threshold.
 
-##### Closeness - Diversity: Metrics Measuring the Closeness of the Solutions to the True Pareto Front
-1. HV: Hyper Volume (Using Different Library)
-2. HAR: Hyper Area Ratio (Using Different Library)
+### Formula references
 
-##### Distribution: Metrics Focusing on Distribution of the Solutions
-1. UD: Uniform Distribution
-2. S: Spacing
-3. STE: Spacing To Extend
-4. NDC: Number of Distinct Choices (Not Implemented Yet)
-
-##### Ratio: Metrics Assessing the Number of Pareto Optimal Solutions in the Set
-1. RNI: Ratio of Non-dominated Individuals
-2. ER: Error Ratio
-3. ONVG: Overall Non-dominated Vector Generation
-4. PDI: Pareto Dominance Indicator (Not Implemented Yet)
-
-##### Spread: Metrics Concerning Spread of the Solutions
-1. MS: Maximum Spread 
-
-
-### Examples
-```code 
-
-+ front: the file contains class Metric for evaluating all posible solution (population of obtained fronts).
-+ pfront (Pareto front): the file contains class Metric for evaluating the obtained front from each test case.
-+ tpfront: (True pareto front): the file contains class Metric for evaluating the obtained front and True pareto front
- (Reference front). Means, you need to pass the Reference front in this class.
-
-+ True pareto front (Reference front) can be obtained by:
-    1) You provide it (If you know the True Pareto front for your problem)
-    2) Calculate from all possible fronts obtained from all test case.
-        + Assumption you have N1 algorithms to test. 
-        + Each algorithm give you a Obtained front. 
-        + Each algorithm you run N2 independent trials --> Number of all possible fronts: N1 * N2 
-        + Pass all N1*N2 front in our function to calculate the Non-donminated Solutions (Reference front
- - Approximate Pareto front - True Pareto front)
-
-
-import pfevaluator
-
-## Some avaiable performance metrics for evaluate each type of Pareto front.
-pfront_metrics = ["UD", "NDC"]
-tpfront_metrics = ["ER", "ONVG", "MS", "GD", "IDG", "MPFE", "S", "STE"]
-volume_metrics = ["HV", "HAR"]
-
-pm = pfevaluator.metric_pfront(obtained_front, pfront_metrics)              # Evaluate for each algorithm in each trial
-tm = pfevaluator.metric_tpfront(obtained_front, reference_front, tpfront_metrics)        # Same above
-vm = pfevaluator.metric_volume(obtained_front, reference_front, volume_metrics, None, all_fronts=matrix_fitness)
-
-## obtained_front: is your front you found in each test case (each trial of each algorithm)
-## reference_front (True Pareto front): is your True Pareto front of your problem.
-##      If you don't know your True Pareto front, do the above step to get it from population of obtained fronts.
-##      Using this function: reference_front = pfevaluator.find_reference_front(matrix_fitness)
-##          matrix_fitness is all of your fronts in all test cases.
-
-## The results is dict such as:     pm = { "UD": 0.2, "NDC": 0.1 } 
-
-```
-
-* The full test case in the file: examples/full.py
-
-
-### Important links
-
-* Official source code repo: https://github.com/thieu1995/pfevaluator
-* Download releases: https://pypi.org/project/pfevaluator/
-* Issue tracker: https://github.com/thieu1995/pfevaluator/issues
-* Change log: https://github.com/thieu1995/pfevaluator/blob/master/ChangeLog.md
-
-* This project also related to my another projects which are "meta-heuristics" and "neural-network", check it here
-    * https://github.com/thieu1995/opfunu
-    * https://github.com/thieu1995/metaheuristics
-    * https://github.com/thieu1995/mealpy
-    * https://github.com/thieu1995/permetrics
-    * https://github.com/chasebk
-   
-## Contributions 
+* [Averaged Hausdorff distance](https://www.cmap.polytechnique.fr/~nikolaus.hansen/proceedings/2015/GECCO/companion/p1427.pdf)
+* [Cardinality metrics and error ratio](https://informs-sim.org/wsc23papers/188.pdf#page=9)
+* [NDC and Schott spacing, sections 3.3.6 and 3.3.8](https://www.mii.lt/files/doc/lt/doktorantura/apgintos_disertacijos/mii_dis_2016_jancauskas.pdf#page=110)
+* [Uniform distribution](https://wwwp.uniriotec.br/cristinabicharra/wp-content/uploads/sites/16/2019/10/2017-Daniel-Cinalli.pdf#page=73)
+* [Spacing-to-extent ratio](https://link.springer.com/article/10.1007/s44196-025-00972-8)
+* [Dominance and contribution indicators](https://pure-oai.bham.ac.uk/ws/portalfiles/portal/57367911/Quality_evaluation.pdf#page=8)
+* [Additive epsilon](https://www.sop.tik.ee.ethz.ch/publicationListFiles/zk2004a.pdf#page=3)
 
 ### Citation
-+ If you use pfevaluator in your project, please cite my works: 
-```code 
+If you use pfevaluator in your project, please cite this work.
+
+```bibtex
 @article{nguyen2019efficient,
   title={Efficient Time-Series Forecasting Using Neural Network and Opposition-Based Coral Reefs Optimization},
   author={Nguyen, Thieu and Nguyen, Tu and Nguyen, Binh Minh and Nguyen, Giang},
@@ -141,13 +166,6 @@ vm = pfevaluator.metric_volume(obtained_front, reference_front, volume_metrics, 
 }
 ```
 
-### Documents:
 
-1. Yen, G. G., & He, Z. (2013). Performance metric ensemble for multiobjective evolutionary algorithms. IEEE Transactions on Evolutionary Computation, 18(1), 131-144.
-2. Panagant, N., Pholdee, N., Bureerat, S., Yildiz, A. R., & Mirjalili, S. (2021). A Comparative Study of Recent Multi-objective Metaheuristics for Solving Constrained Truss Optimisation Problems. Archives of Computational Methods in Engineering, 1-17.
-3. Knowles, J., & Corne, D. (2002, May). On metrics for comparing nondominated sets. In Proceedings of the 2002 Congress on Evolutionary Computation. CEC'02 (Cat. No. 02TH8600) (Vol. 1, pp. 711-716). IEEE.
-4. Yen, G. G., & He, Z. (2013). Performance metric ensemble for multiobjective evolutionary algorithms. IEEE Transactions on Evolutionary Computation, 18(1), 131-144.
-5. Guerreiro, A. P., Fonseca, C. M., & Paquete, L. (2020). The hypervolume indicator: Problems and algorithms. arXiv preprint arXiv:2005.00515.
-
-
-
+> "Knowledge is power, sharing it is the premise of progress in life. It seems like a burden to someone, but it is the only way to achieve immortality."
+>  --- [Thieu Nguyen](https://www.researchgate.net/profile/Thieu_Nguyen6)

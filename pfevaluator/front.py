@@ -1,42 +1,37 @@
-#!/usr/bin/env python
-# ------------------------------------------------------------------------------------------------------%
-# Created by "Thieu" at 20:30, 05/02/2021                                                               %
-#                                                                                                       %
-#       Email:      nguyenthieu2102@gmail.com                                                           %
-#       Homepage:   https://www.researchgate.net/profile/Nguyen_Thieu2                                  %
-#       Github:     https://github.com/thieu1995                                                        %
-# ------------------------------------------------------------------------------------------------------%
+"""Population metrics."""
+
+import numpy as np
 
 from pfevaluator.root import Root
-from numpy import sum
 
 
 class Metric(Root):
-    """
-        This class is for:
-            + Evaluating population of obtained front
-            + No need True Pareto front
-    """
+    def pareto_ranks(self, fronts=None, normalize=False):
+        """Return the zero-based non-dominated layer of every input row."""
+        points = self._front(fronts)
+        ranks = np.zeros(len(points), dtype=int)
+        # A dominator always precedes the dominated row in lexicographic order.
+        # Equal rows have the same rank and never dominate each other.
+        order = np.lexsort(points.T[::-1])
+        for i, index in enumerate(order):
+            earlier = order[:i]
+            candidates = points[earlier]
+            better = np.all(candidates <= points[index], axis=1) & np.any(candidates < points[index], axis=1)
+            if better.any():
+                ranks[index] = ranks[earlier[better]].max() + 1
+        if normalize:
+            return ranks / max(1, ranks.max())
+        return ranks
 
-    def __init__(self, pareto_front=None, reference_front=None, **kwargs):
-        super().__init__(pareto_front, reference_front)
-        ## Other parameters
-        for key, value in kwargs.items():
-            setattr(self, key, value)
+    def ratio_of_non_dominated_individuals(self, fronts=None):
+        """Fraction of individuals that are non-dominated, retaining multiplicities."""
+        return float(np.mean(~self.find_dominates_list(fronts)))
 
-    ##
-    ## Metrics Assessing the Number of Pareto Optimal Solutions in the Set
-    ##
-    def ratio_of_non_dominated_individuals(self, fronts=None):              ## RNI function
-        dominated_list = self.find_dominates_list(fronts)
-        return (len(dominated_list) - sum(dominated_list)) / len(dominated_list)
+    def pareto_dominance_indicator(self, pareto_front=None, reference_front=None):
+        """Share of the pooled non-dominated front contributed by this run."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "PDI")
+        pooled = set(map(tuple, r))
+        return len(pooled.intersection(map(tuple, a))) / len(pooled)
 
-    def pareto_dominance_indicator(self, pareto_front=None, reference_front=None):  ## NR function
-        pass
-
-
-
-    # Metrics Assessing the Number of Pareto Optimal Solutions in the Set
     RNI = ratio_of_non_dominated_individuals
     PDI = pareto_dominance_indicator
-

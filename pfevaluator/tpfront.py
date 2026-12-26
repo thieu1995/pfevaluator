@@ -1,145 +1,183 @@
-#!/usr/bin/env python
-# ------------------------------------------------------------------------------------------------------%
-# Created by "Thieu" at 20:45, 05/02/2021                                                               %
-#                                                                                                       %
-#       Email:      nguyenthieu2102@gmail.com                                                           %
-#       Homepage:   https://www.researchgate.net/profile/Nguyen_Thieu2                                  %
-#       Github:     https://github.com/thieu1995                                                        %
-# ------------------------------------------------------------------------------------------------------%
+"""Metrics comparing an obtained front A with a reference front R."""
 
-from pfevaluator.root import Root
-from numpy import sum, any, all, sqrt, zeros, mean
-from numpy import min as np_min
-from numpy import max as np_max
-from numpy.linalg import norm
+import numpy as np
+
+from pfevaluator import front, pfront
 
 
-class Metric(Root):
-    """
-        This class is for: Evaluating Obtained front and True Pareto front
-    """
-
-    def __init__(self, pareto_fronts=None, reference_fronts=None, **kwargs):
-        super().__init__(pareto_fronts, reference_fronts)
-        ## Other parameters
-        for key, value in kwargs.items():
-            setattr(self, key, value)
-
-    ##
-    ## Ratio: Metrics Assessing the Number of Pareto Optimal Solutions in the Set
-    ##
-    def error_ratio(self, pareto_front=None, reference_front=None):     ## ER function
-        pareto_front, reference_front = self.get_pareto_front_reference_front(pareto_front, reference_front, "ER")
-        rni = 0
-        for point in pareto_front:
-            list_flags = [all(point == solution) for solution in reference_front]
-            if not any(list_flags):
-                rni += 1
-        print(f"{rni} - {len(reference_front)}")
-        return rni / len(reference_front)
-
-    def overall_non_dominated_vector_generation(self, pareto_front=None, reference_front=None):  ## ONVG function
-        pareto_front, reference_front = self.get_pareto_front_reference_front(pareto_front, reference_front, "ONVG")
-        rni = 0
-        for point in pareto_front:
-            list_flags = [all(point == solution) for solution in reference_front]
-            if any(list_flags):
-                rni += 1
-        print(f"===={rni} - {len(reference_front)}")
-        return rni
-
-    ##
-    ##  Spread : Metrics Concerning Spread of the Solutions
-    ##
-    def maximum_spread(self, pareto_front=None, reference_front=None):  ## MS function
-        """ It addresses the range of objective function values and takes into account the proximity to the true Pareto front"""
-        pareto_front, reference_front = self.get_pareto_front_reference_front(pareto_front, reference_front)
-        n_objs = reference_front.shape[1]
-        pf_max = np_max(pareto_front, axis=0)
-        pf_min = np_min(pareto_front, axis=0)
-        rf_max = np_max(reference_front, axis=0)
-        rf_min = np_min(reference_front, axis=0)
-        ms = 0
-        for i in range(0, n_objs):
-            ms += ((min(pf_max[i], rf_max[i]) - max(pf_min[i], rf_min[i])) / (rf_max[i] - rf_min[i])) ** 2
-        return sqrt(ms / n_objs)
-
-    ##
-    ##  Closeness: Metrics Measuring the Closeness of the Solutions to the True Pareto Front
-    ##
-    def generational_distance(self, pareto_front=None, reference_front=None):  ## GD function
-        pareto_front, reference_front = self.get_pareto_front_reference_front(pareto_front, reference_front, "GD")
-        pf_size, rf_size = len(pareto_front), len(reference_front)
-        gd = 0
-        for i in range(pf_size):
-            dist_min = min([norm(pareto_front[i] - reference_front[j]) for j in range(0, rf_size)])
-            gd += dist_min ** 2
-        return sqrt(gd) / pf_size
-
-    def inverted_generational_distance(self, pareto_front=None, reference_front=None):  ## IGD function
-        pareto_front, reference_front = self.get_pareto_front_reference_front(pareto_front, reference_front, "IGD")
-        pf_size, rf_size = len(pareto_front), len(reference_front)
-        igd = 0
-        for i in range(rf_size):
-            dist_min = min([norm(reference_front[i] - point) for point in pareto_front])
-            igd += dist_min ** 2
-        return sqrt(igd) / rf_size
-
-    def maximum_pareto_front_error(self, pareto_front=None, reference_front=None):  ## MPFE function
-        pareto_front, reference_front = self.get_pareto_front_reference_front(pareto_front, reference_front, "IGD")
-        pf_size, rf_size = len(pareto_front), len(reference_front)
-        mpfe_list = zeros(pf_size)
-        for i in range(pf_size):
-            dist_min = min([norm(reference_front[i] - point) for point in pareto_front])
-            mpfe_list[i] = dist_min
-        return max(mpfe_list)
-
-    ##
-    ## Distribution: Metrics Focusing on Distribution of the Solutions
-    ##
-    def spacing(self, pareto_front=None, reference_front=None):  ## S function
-        pareto_front, reference_front = self.get_pareto_front_reference_front(pareto_front, reference_front)
-        pf_size = len(pareto_front)
-
-        dist_min_list = zeros(pf_size)
-        for i in range(pf_size):
-            dist_min = min([norm(pareto_front[i] - reference_front[j]) for j in range(pf_size) if i != j])
-            dist_min_list[i] = dist_min
-        dist_mean = mean(dist_min_list)
-        spacing = sqrt(sum((dist_min_list - dist_mean) ** 2) / pf_size)
-        return spacing
-
-    def spacing_to_extend(self, pareto_front=None, reference_front=None):  ## STE function
-        pareto_front, reference_front = self.get_pareto_front_reference_front(pareto_front, reference_front)
-        pf_size = len(pareto_front)
-        dist_min_list = zeros(pf_size)
-        for i in range(pf_size):
-            dist_min = min([norm(pareto_front[i] - reference_front[j]) for j in range(pf_size) if i != j])
-            dist_min_list[i] = dist_min
-        dist_mean = mean(dist_min_list)
-        spacing = sum((dist_min_list - dist_mean) ** 2) / (pf_size - 1)
-
-        f_max = np_max(pareto_front, axis=0)
-        f_min = np_min(pareto_front, axis=0)
-        extent = sum(abs(f_max - f_min))
-        ste = spacing / extent
-        return ste
+def _nearest(a, r, inverted=False, positive=False):
+    """Minimum distances for each source row, without building an |A| x |R| tensor."""
+    source = r if inverted else a
+    distances = np.empty(len(source))
+    for i, point in enumerate(source):
+        # Even for IGD+, only the amount by which A is worse than R counts.
+        delta = a - point if inverted else point - r
+        if positive:
+            np.maximum(delta, 0, out=delta)
+        distances[i] = np.linalg.norm(delta, axis=1).min()
+    return distances
 
 
-    # Ratio: Metrics Assessing the Number of Pareto Optimal Solutions in the Set
+def _coverage(a, r, strict):
+    covered = 0
+    for point in r:
+        mask = np.all(a <= point, axis=1)
+        if strict:
+            mask &= np.any(a < point, axis=1)
+        covered += int(mask.any())
+    return covered / len(r)
+
+
+class Metric(pfront.Metric, front.Metric):
+    def error_ratio(self, pareto_front=None, reference_front=None):
+        """Fraction of obtained rows absent from the reference front."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "ER")
+        reference = set(map(tuple, r))
+        return sum(tuple(point) not in reference for point in a) / len(a)
+
+    def overall_true_non_dominated_vector_generation(self, pareto_front=None, reference_front=None):
+        """Number of distinct obtained vectors also present in the reference front."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "OTNVG")
+        return len(set(map(tuple, r)).intersection(map(tuple, a)))
+
+    def overall_non_dominated_vector_generation_ratio(self, pareto_front=None, reference_front=None):
+        """Ratio of non-dominated front cardinalities, which can exceed one."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "ONVGR")
+        return self.ONVG(a) / self.ONVG(r)
+
+    def maximum_spread(self, pareto_front=None, reference_front=None):
+        """RMS fraction of the reference range covered in each objective."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "MS")
+        lower, upper = r.min(axis=0), r.max(axis=0)
+        overlap = np.minimum(a.max(axis=0), upper) - np.maximum(a.min(axis=0), lower)
+        # A constant objective is covered iff its value is inside A's range.
+        fractions = (overlap >= 0).astype(float)
+        np.divide(np.maximum(overlap, 0), upper - lower, out=fractions, where=upper > lower)
+        return np.sqrt(np.mean(fractions ** 2))
+
+    def generational_distance(self, pareto_front=None, reference_front=None):
+        """Original p=2 GD, with front cardinality outside the square root."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "GD")
+        return np.linalg.norm(_nearest(a, r)) / len(a)
+
+    def inverted_generational_distance(self, pareto_front=None, reference_front=None):
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "IGD")
+        return np.linalg.norm(_nearest(a, r, inverted=True)) / len(r)
+
+    def mean_generational_distance(self, pareto_front=None, reference_front=None):
+        """Arithmetic mean of the distances from A to R."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "GD_MEAN")
+        return _nearest(a, r).mean()
+
+    def mean_inverted_generational_distance(self, pareto_front=None, reference_front=None):
+        """Arithmetic mean of the distances from R to A."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "IGD_MEAN")
+        return _nearest(a, r, inverted=True).mean()
+
+    def std_gd(self, pareto_front=None, reference_front=None):
+        """Population standard deviation of distances from A to R."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "STD_GD")
+        return _nearest(a, r).std()
+
+    def std_igd(self, pareto_front=None, reference_front=None):
+        """Population standard deviation of distances from R to A."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "STD_IGD")
+        return _nearest(a, r, inverted=True).std()
+
+    def std_igd_plus(self, pareto_front=None, reference_front=None):
+        """Population standard deviation of the one-sided IGD+ distances."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "STD_IGD+")
+        return _nearest(a, r, inverted=True, positive=True).std()
+
+    def hausdorff_distance(self, pareto_front=None, reference_front=None):
+        """Largest nearest-neighbour distance in either direction."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "HD")
+        return max(_nearest(a, r).max(), _nearest(r, a).max())
+
+    def averaged_hausdorff_distance(self, pareto_front=None, reference_front=None, p=1):
+        """Maximum of the two directional power means, with p >= 1."""
+        if not np.isfinite(p) or p < 1:
+            raise ValueError("p must be finite and at least one")
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "AHD")
+
+        def power_mean(distances):
+            scale = distances.max()
+            if scale == 0:
+                return 0.0
+            return scale * np.mean((distances / scale) ** p) ** (1 / p)
+
+        return max(power_mean(_nearest(a, r)), power_mean(_nearest(r, a)))
+
+    def maximum_pareto_front_error(self, pareto_front=None, reference_front=None):
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "MPFE")
+        return _nearest(a, r).max()
+
+    def generational_distance_plus(self, pareto_front=None, reference_front=None):
+        """Mean distance to R ignoring objectives improved by A."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "GD+")
+        return _nearest(a, r, positive=True).mean()
+
+    def inverted_generational_distance_plus(self, pareto_front=None, reference_front=None):
+        """Mean distance from R to A ignoring objectives improved by A."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "IGD+")
+        return _nearest(a, r, inverted=True, positive=True).mean()
+
+    def additive_epsilon(self, pareto_front=None, reference_front=None):
+        """Smallest additive shift of R for which A weakly dominates R."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "EPS")
+        return max((a - point).max(axis=1).min() for point in r)
+
+    def multiplicative_epsilon(self, pareto_front=None, reference_front=None, signs=None):
+        """Worst best objective ratio for positive data in original units."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "EPS_MULT")
+        if signs is None:
+            signs = np.ones(a.shape[1])
+        # Undo orientation. Maximizing objectives require the reciprocal ratio.
+        a, r = a * signs, r * signs
+        if np.any(a <= 0) or np.any(r <= 0):
+            raise ValueError("EPS_MULT requires strictly positive original coordinates")
+        return max(np.where(signs > 0, a / point, point / a).max(axis=1).min() for point in r)
+
+    def set_coverage(self, pareto_front=None, reference_front=None, strict=False):
+        """Fraction of R covered by A. Strict dominance excludes exact ties."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "C")
+        return _coverage(a, r, strict)
+
+    def coverage_ratio(self, pareto_front=None, reference_front=None, strict=False):
+        """Directional coverage divided by reverse coverage."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "CR")
+        reverse = _coverage(r, a, strict)
+        if reverse == 0:
+            raise ValueError("CR is undefined when reverse coverage is zero")
+        return _coverage(a, r, strict) / reverse
+
+    def rank_distance(self, pareto_front=None, reference_front=None):
+        """Two-sample KS statistic comparing non-dominated layers of A and R."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "RANK_KS")
+        ranks = self.pareto_ranks(np.vstack((a, r)))
+        n = ranks.max() + 1
+        cdf_a = np.bincount(ranks[:len(a)], minlength=n).cumsum() / len(a)
+        cdf_r = np.bincount(ranks[len(a):], minlength=n).cumsum() / len(r)
+        return np.abs(cdf_a - cdf_r).max()
+
     ER = error_ratio
-    ONVG = overall_non_dominated_vector_generation
-
-    # Spread : Metrics Concerning Spread of the Solutions
+    OTNVG = overall_true_non_dominated_vector_generation
+    ONVGR = overall_non_dominated_vector_generation_ratio
     MS = maximum_spread
-
-    # Closeness: Metrics Measuring the Closeness of the Solutions to the True Pareto Front
     GD = generational_distance
     IGD = inverted_generational_distance
+    GD_MEAN = mean_generational_distance
+    IGD_MEAN = mean_inverted_generational_distance
+    STD_GD = std_gd
+    STD_IGD = std_igd
+    STD_IGD_PLUS = std_igd_plus
+    HD = hausdorff_distance
+    AHD = averaged_hausdorff_distance
     MPFE = maximum_pareto_front_error
-
-    # Distribution: Metrics Focusing on Distribution of the Solutions
-    S = spacing
-    STE = spacing_to_extend
-
-
+    GD_PLUS = generational_distance_plus
+    IGD_PLUS = inverted_generational_distance_plus
+    EPS = additive_epsilon
+    EPS_MULT = multiplicative_epsilon
+    C = set_coverage
+    CR = coverage_ratio
+    RANK_KS = rank_distance

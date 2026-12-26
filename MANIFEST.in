@@ -1,3 +1,2 @@
-include README.md LICENSE
-graft pfevaluator/support_data/
-global-include *.csv
+include README.md LICENSE ChangeLog.md
+prune examples

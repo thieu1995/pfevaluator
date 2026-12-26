@@ -1,76 +1,65 @@
-# Version 1.1.0
+# pfevaluator changelog
 
-### Change models
-+ Compose all methods with same parameters into a single class 
-    + **front**: Evaluating all possible of all fronts (No need Reference front)
-        + Ratio: Metrics Assessing the Number of Pareto Optimal Solutions in the Set
-            + RNI: ratio_of_non_dominated_individuals
-            + PDI: pareto_dominance_indicator (not implemented yet) 
-    + **pfront (Pareto front)**: Evaluating single Pareto front (No need Reference front)
-        + Distribution: Metrics Focusing on Distribution of the Solutions
-            + UD = uniform_distribution
-            + NDC = number_of_distinct_choices (not implemented yet)
-    + **tpfront (True Pareto front)**: Evaluating Pareto front vs Reference front
-        + Ratio: Metrics Assessing the Number of Pareto Optimal Solutions in the Set
-            + ER: error_ratio
-            + ONVG: overall_non_dominated_vector_generation
-        + Spread : Metrics Concerning Spread of the Solutions
-            + MS = maximum_spread
-        + Closeness: Metrics Measuring the Closeness of the Solutions to the True Pareto Front
-            + GD: generational_distance
-            + IGD: inverted_generational_distance
-            + MPFE: maximum_pareto_front_error
-        + Distribution: Metrics Focusing on Distribution of the Solutions
-            + S: spacing
-            + STE: spacing_to_extend
-    + **volume** (need both Obtained front and Reference front): I kept this file since it using other library 
-        + HV
-        + HAR 
-    
-### Change others
-+ Examples: 
-    + Add all examples for all metrics
-    + Add example for multiple metrics called at the same time
-+ Add Change Log file
-+ Add README.md file
-+ Add support-data folder for test case
+👨‍💻 [Thieu Nguyen](https://github.com/thieu1995) · 🏷️ [Releases](https://github.com/thieu1995/pfevaluator/releases) · 📦 [PyPI](https://pypi.org/project/pfevaluator/) · 🐛 [Issues](https://github.com/thieu1995/pfevaluator/issues)
 
----------------------------------------------------------------------
-# Version 1.0.0 (First version)
+## [1.2.0](https://github.com/thieu1995/pfevaluator/releases/tag/v1.2.0) · 2026-12-26
 
-## Models
+**Python 3.10+** · **NumPy ≥ 1.23** · **MIT**
 
-### root.py file: contains all need functions such as
-1. find non-dominated list function
-2. print_messages
-3. get_pareto_front_reference_front
-4. find_reference_front
-5. get_metrics_by_name
-6. get_metrics_by_list
-7. All Metric class will inherit this Root class.
+### ✨ New API
 
-### Closeness: Metrics Measuring the Closeness of the Solutions to the True Pareto Front
-1. GD: generational_distance
-2. IGD: inverted_generational_distance
-3. MPFE: maximum_pareto_front_error
+- Use `ParetoEvaluator` to evaluate one front, compare two fronts or run a named batch with individual metric options.
+- Mix minimization and maximization with `directions`. Apply the same optional min–max scaling to solutions, references and the hypervolume corner.
+- Pass shared `bounds` when comparing multiple trials. Extract unique non-dominated vectors in their original units with `find_reference_front`.
 
-### Closeness_diversity: Metrics Measuring the Closeness of the Solutions to the True Pareto Front
-1. HV: hyper_volume (using different library)
-2. HAR: hyper_area_ratio (using different library)
+### 📊 Indicators and analyses
 
-### Distribution: Metrics Focusing on Distribution of the Solutions
-1. UD: uniform_distribution
-2. S: spacing
-3. STE: spacing_to_extend
-4. NDC: number_of_distinct_choices (not implemented yet)
+| Area | Changes |
+| --- | --- |
+| Convergence | Added arithmetic GD and IGD, directional standard deviations, GD+, IGD+, classical and averaged Hausdorff distances. |
+| Dominance | Implemented PDI, OTNVG, ONVGR, set coverage, coverage ratio, additive and multiplicative epsilon, Pareto ranks and rank distribution distance. |
+| Distribution | Implemented NDC, minimum separation, average pairwise, nearest-neighbour and projected crowding distances. |
+| Volume | Added an exact NumPy implementation, exclusive contributions and an opt-in seeded Monte Carlo estimate. |
+| Preferences | Added objective conflict, weighted selection, preference loss and region-based evaluation. |
+| Progress | Added prefix metrics, dynamic IGD, attainment curves, first hitting times, expected running time and data profiles. |
 
-### Ratio: Metrics Assessing the Number of Pareto Optimal Solutions in the Set
-1. RNI: ratio_of_non_dominated_individuals
-2. ER: error_ratio
-3. ONVG: overall_non_dominated_vector_generation
-4. PDI: pareto_dominance_indicator (not implemented yet)
+### 🔧 Migration from 1.1.0
 
-### Spread: Metrics Concerning Spread of the Solutions
-1. MS: maximum_spread 
+| Before | In 1.2.0 |
+| --- | --- |
+| Duplicate solutions could disappear from the pooled reference. | RNI keeps equal individuals. The reference keeps one copy of each unique non-dominated vector. |
+| ER used reference size as its denominator. | ER divides by the number of obtained rows. |
+| ONVG counted reference matches. | ONVG counts distinct non-dominated vectors. Use OTNVG for distinct reference matches. |
+| S and STE used neighbours from another front. | Both use the obtained front. S defaults to sample spacing. Set `ddof=0` for population spacing. |
+| MPFE could index the wrong front. | It finds the largest nearest distance from the obtained front to the reference. |
+| MS could exceed one for disjoint ranges. | Overlap is bounded. Constant reference objectives have an explicit coverage rule. |
+| Explicit HV points received an offset of 100. | Explicit points are used unchanged. The legacy inferred point retains the offset. |
+| Invalid inputs could print diagnostics, return `None` or exit. | Invalid fronts and unknown metric names raise `ValueError`. |
 
+**Recompute historical comparisons** if they used any of the corrected indicators.
+The four functional APIs remain available. GD and IGD retain their original
+normalization. Use `GD_MEAN` and `IGD_MEAN` for arithmetic means.
 
+### 🧑‍💻 Packaging and developer tools
+
+- Moved metadata to `pyproject.toml`, adopted MIT and made NumPy the sole runtime dependency.
+- Moved 40 trial files to `examples/support_data` and excluded examples from distribution archives.
+- Added a [user guide](https://pfevaluator.readthedocs.io/en/stable/), formula reference, annotated tutorials and a [compression example](https://github.com/thieu1995/pfevaluator/tree/v1.2.0/examples/comparison) for [issue #1](https://github.com/thieu1995/pfevaluator/issues/1).
+- Added CI for Python 3.10–3.15, a minimum-version job, branch-aware coverage, reproducible benchmarks and release archive checks.
+
+---
+
+## 1.1.0 · 2021-02-06
+
+### 🧩 API organization
+
+- Grouped indicators by input type in `front`, `pfront`, `tpfront` and `volume`.
+- Added batch examples, sample data, README and release notes.
+- Reserved names for NDC and PDI. Their implementations arrived in 1.2.0.
+
+## 1.0.0 · Initial release
+
+### 🚀 First release
+
+- Introduced common front validation, dominance checks and reference extraction.
+- Added GD, IGD, MPFE, HV, HAR, UD, S, STE, RNI, ER, ONVG and MS.
