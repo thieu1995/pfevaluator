@@ -1,12 +1,11 @@
 """Exercise the examples embedded in the user guide from a source checkout."""
 
+import math
+import unittest
 from contextlib import redirect_stdout
 from io import StringIO
-import math
 from pathlib import Path
 from runpy import run_path
-import unittest
-
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
@@ -28,7 +27,7 @@ class ExampleTests(unittest.TestCase):
         rows = list(full["evaluate"](list(full["load_trials"]())))
         self.assertEqual(len({(r["Model"], r["Trial"]) for r in rows}), 40)
         for row in rows:
-            # There are two identifiers in addition to the 20 indicators.
-            self.assertEqual(len(row), 22)
+            # There are two identifiers in addition to the 32 default indicators.
+            self.assertEqual(len(row), 34)
             self.assertTrue(all(math.isfinite(v) for k, v in row.items() if k != "Model"))
             self.assertLessEqual(row["HAR"], 1 + 1e-12)

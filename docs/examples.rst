@@ -41,7 +41,7 @@ Compare four algorithms over ten trials
 
 Run ``python -m examples.full``. This reads the bundled research examples
 in ``examples/support_data`` and rewrites ``examples/results/full_trials.csv``.
-Each row has two identifiers and 20 scores. The example uses raw units.
+Each row has two identifiers and 32 scores. The example uses raw units.
 If power, latency and cost should carry comparable numerical weight,
 normalize every trial against the same pooled limits.
 

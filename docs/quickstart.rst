@@ -57,11 +57,11 @@ True
 >>> ev.evaluate({"NDC": {"bins": 3}, "OTNVG": {}})
 {'NDC': 3, 'OTNVG': 1}
 >>> len(ev.evaluate())
-20
+32
 
-With no reference or HV point, ``evaluate()`` selects six indicators.
+With no reference or HV point, ``evaluate()`` selects ten indicators.
 Requesting a metric explicitly without its required inputs raises
 ``ValueError``. A zero reference volume makes HAR undefined.
 
->>> ParetoEvaluator(a).available_metrics
-('RNI', 'ONVG', 'S', 'STE', 'UD', 'NDC')
+>>> len(ParetoEvaluator(a).available_metrics)
+10

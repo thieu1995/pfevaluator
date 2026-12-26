@@ -7,7 +7,6 @@ import numpy as np
 
 import pfevaluator as pf
 
-
 HERE = Path(__file__).resolve().parent
 MODELS = ["NSGA-II", "NSGA-III", "MO-ALO", "MO-SSA"]
 
@@ -40,10 +39,7 @@ def evaluate(trials):
 
         # Keep raw units here to reproduce historical comparisons. To report
         # normalized distances, set normalize=True for every trial above.
-        row.update(evaluator.evaluate([
-            "PDI", "UD", "NDC", "ONVG", "S", "STE", "ER", "OTNVG", "ONVGR",
-            "MS", "GD", "IGD", "MPFE", "GD+", "IGD+", "EPS", "C", "HV", "HAR",
-        ]))
+        row.update(evaluator.evaluate([name for name in evaluator.available_metrics if name != "RNI"]))
         yield row
 
 

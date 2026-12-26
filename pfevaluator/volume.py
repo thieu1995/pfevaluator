@@ -49,11 +49,9 @@ class Metric(Root):
             hv_point = self.find_reference_point(all_fronts)
             if hv_slide is None:
                 hv_slide = self.hv_slide
-        point = np.asarray(hv_point, dtype=float)
+        point = self.vector(hv_point, dimensions, "HV")
         if hv_slide is not None:
-            point = point + hv_slide
-        if point.shape != (dimensions,) or not np.isfinite(point).all():
-            raise ValueError("Expected one finite HV coordinate per objective")
+            point = self.vector(point + hv_slide, dimensions, "HV")
         return point
 
     def hyper_volume(self, pareto_front=None, reference_front=None, hv_point=None, **kwargs):
@@ -70,5 +68,35 @@ class Metric(Root):
             raise ValueError("HAR is undefined for a reference front with zero hypervolume")
         return _hypervolume(a, point) / denominator
 
+    def hypervolume_contributions(self, pareto_front=None, hv_point=None):
+        """Exclusive volume lost when removing each row, in input order."""
+        a = self._front(pareto_front)
+        ref = self._point(a.shape[1], hv_point)
+        total = _hypervolume(a, ref)
+        return np.array([max(0.0, total - _hypervolume(np.delete(a, i, axis=0), ref))
+                         for i in range(len(a))])
+
+    def approximate_hypervolume(self, pareto_front=None, reference_front=None, hv_point=None,
+                                samples=10000, seed=0, **kwargs):
+        """Estimate dominated volume by uniform Monte Carlo sampling in batches."""
+        if isinstance(samples, bool) or not isinstance(samples, (int, np.integer)) or samples < 1:
+            raise ValueError("samples must be a positive integer")
+        a = self._front(pareto_front)
+        ref = self._point(a.shape[1], hv_point, **kwargs)
+        if np.any(a > ref):
+            raise ValueError("HV point must be at least as large as every objective value")
+        lower = a.min(axis=0)
+        rng = np.random.default_rng(seed)
+        hits = 0
+        for start in range(0, samples, 4096):
+            size = min(4096, samples - start)
+            batch = rng.uniform(lower, ref, size=(size, a.shape[1]))
+            dominated = np.zeros(size, dtype=bool)
+            for point in a:
+                dominated |= np.all(point <= batch, axis=1)
+            hits += np.count_nonzero(dominated)
+        return float(np.prod(ref - lower) * (hits / samples))
+
     HV = hyper_volume
     HAR = hyper_area_ratio
+    HV_MC = approximate_hypervolume

@@ -20,12 +20,27 @@ class Root:
         if front is None:
             return None
         try:
+            if hasattr(front, "dtype") and np.iscomplexobj(front):
+                raise ValueError("Complex objective values are unsupported")
             values = np.asarray(front, dtype=converted_type)
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError("Expected a rectangular matrix of objective values") from exc
         if values.ndim != 2 or not values.size or not np.isfinite(values).all():
             raise ValueError("Expected a non-empty, finite 2D front")
         return values
+
+    @staticmethod
+    def vector(values, size, name):
+        """Validate a vector without silently discarding imaginary coordinates."""
+        try:
+            if hasattr(values, "dtype") and np.iscomplexobj(values):
+                raise ValueError
+            vector = np.asarray(values, dtype=float)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f"{name} must be a real vector") from exc
+        if vector.shape != (size,) or not np.isfinite(vector).all():
+            raise ValueError(f"Expected one finite {name} coordinate per objective")
+        return vector
 
     def _front(self, front=None):
         values = self.pareto_front if front is None else self.check_convert_front(front)
@@ -68,13 +83,15 @@ class Root:
 
     def _metric_methods(self, names):
         """Map public abbreviations and long names to the same bound methods."""
+        if isinstance(names, str):
+            names = [names]
         methods = {}
         for alias in dir(type(self)):
             if alias.isupper():
                 method = getattr(self, alias)
                 if callable(method):
                     methods[alias] = methods[method.__name__] = method
-        for alias, name in (("GD+", "GD_PLUS"), ("IGD+", "IGD_PLUS"), ("IDG", "IGD")):
+        for alias, name in (("GD+", "GD_PLUS"), ("IGD+", "IGD_PLUS"), ("STD_IGD+", "STD_IGD_PLUS"), ("IDG", "IGD")):
             if name in methods:
                 methods[alias] = methods[name]
         for name in names:

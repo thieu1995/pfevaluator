@@ -1,6 +1,9 @@
 """Pareto front indicators. The functional API defaults to minimisation."""
 
-from pfevaluator import front as _front, pfront as _pfront, tpfront as _tpfront, volume as _volume
+from pfevaluator import front as _front
+from pfevaluator import pfront as _pfront
+from pfevaluator import tpfront as _tpfront
+from pfevaluator import volume as _volume
 from pfevaluator.evaluator import ParetoEvaluator, find_reference_front
 
 __version__ = "1.2.0"

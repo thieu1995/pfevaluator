@@ -1,6 +1,7 @@
-"""Analytic cases run on NumPy alone. Optional checks use an independent backend."""
+"""Analytic checks of dominated volume and its independent inclusion-exclusion formula."""
 
 import unittest
+
 import numpy as np
 
 from pfevaluator.volume import Metric
@@ -22,14 +23,16 @@ class HypervolumeTests(unittest.TestCase):
             volume = Metric(np.eye(dimensions)).HV(hv_point=[2] * dimensions)
             self.assertEqual(volume, 2**dimensions - 1)
 
-    def test_against_moocore(self):
-        try:
-            import moocore
-        except ImportError:
-            self.skipTest("Install the test extra for optional cross-checks")
+    def test_against_inclusion_exclusion(self):
+        # The intersection of any subset of boxes starts at its componentwise
+        # maximum. Alternate signs by subset cardinality to get the union.
         rng = np.random.default_rng(42)
+        masks = np.arange(1, 256)[:, None] & (1 << np.arange(8))
+        signs = np.where(np.count_nonzero(masks, axis=1) % 2, 1, -1)
         for dimensions in range(2, 8):
             ref = np.ones(dimensions)
             for _ in range(10):
                 a = rng.uniform(-1, 1, size=(8, dimensions))
-                self.assertAlmostEqual(Metric(a).HV(hv_point=ref), moocore.hypervolume(a, ref=ref))
+                corners = np.where(masks[:, :, None], a, -np.inf).max(axis=1)
+                expected = np.prod(ref - corners, axis=1) @ signs
+                self.assertAlmostEqual(Metric(a).HV(hv_point=ref), expected)

@@ -150,19 +150,22 @@ class HypervolumeTests(unittest.TestCase):
 
 
 class CrossChecks(unittest.TestCase):
-    def test_random_fronts_against_moocore(self):
-        try:
-            import moocore
-        except ImportError:
-            self.skipTest("Install the test extra for optional cross-checks")
+    def test_random_fronts_against_pairwise_definition(self):
+        # Build a small dense all-pairs oracle. Production paths use row-wise
+        # reductions and must agree even for ties and dominated duplicates.
         rng = np.random.default_rng(312)
         for dimensions in (2, 3, 5, 8):
             for _ in range(50):
                 a = rng.integers(-4, 5, size=(25, dimensions)).astype(float)
                 r = rng.integers(-4, 5, size=(11, dimensions)).astype(float)
-                np.testing.assert_array_equal(pf.find_reference_front(a), moocore.filter_dominated(a))
-                expected = moocore.is_nondominated(a, keep_weakly=True).mean()
-                self.assertAlmostEqual(pf.metric_front(a, ["RNI"])["RNI"], expected)
+                diffs = a[:, None] - a[None, :]
+                dominance = (diffs <= 0).all(axis=2) & (diffs < 0).any(axis=2)
+                keep = ~dominance.any(axis=0)
+                expected = list(dict.fromkeys(map(tuple, a[keep])))
+                np.testing.assert_array_equal(pf.find_reference_front(a), expected)
+                self.assertAlmostEqual(pf.metric_front(a, ["RNI"])["RNI"], keep.mean())
+                delta = a[:, None] - r[None, :]
                 result = pf.metric_tpfront(a, r, ["EPS", "IGD+"])
-                self.assertAlmostEqual(result["EPS"], moocore.epsilon_additive(a, ref=r))
-                self.assertAlmostEqual(result["IGD+"], moocore.igd_plus(a, ref=r))
+                self.assertAlmostEqual(result["EPS"], delta.max(axis=2).min(axis=0).max())
+                positive = np.sqrt((np.maximum(delta, 0) ** 2).sum(axis=2))
+                self.assertAlmostEqual(result["IGD+"], positive.min(axis=0).mean())

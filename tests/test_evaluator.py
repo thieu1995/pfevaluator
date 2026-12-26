@@ -1,6 +1,7 @@
 """Public API invariants, independent of the legacy Metric implementations."""
 
 import unittest
+
 import numpy as np
 
 from pfevaluator import ParetoEvaluator, find_reference_front
@@ -22,7 +23,7 @@ class ParetoEvaluatorTests(unittest.TestCase):
         before = self.points.copy()
         mixed = ParetoEvaluator(self.points, self.reference, directions=self.directions, hv_point=[40, 50])
         manual = ParetoEvaluator(self.points * [1, -1], [[10, -80], [20, -90]], hv_point=[40, -50])
-        self.assertEqual(len(mixed.available_metrics), 20)
+        self.assertEqual(len(mixed.available_metrics), 32)
         self.assertEqual(mixed.evaluate(), manual.evaluate())
         # Keep printed results consistent across NumPy 1.x and 2.x.
         for value in mixed.evaluate().values():
@@ -77,7 +78,7 @@ class ParetoEvaluatorTests(unittest.TestCase):
         self.assertEqual(obj.get_metrics_by_list_names(list(params), list(params.values())), expected)
         self.assertEqual(obj.get_metric_by_name("number_of_distinct_choices", {"bins": 1}), 1)
         self.assertEqual(obj.evaluate("S"), {"S": obj.spacing()})
-        self.assertEqual(len(obj.evaluate()), 6)
+        self.assertEqual(len(obj.evaluate()), 10)
         for key in ("GD", "HV", "HAR", "__init__"):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 obj.evaluate(key)
@@ -92,3 +93,19 @@ class ParetoEvaluatorTests(unittest.TestCase):
             ParetoEvaluator(self.points, directions=self.directions, hv_point=[40, 100]).HV()
         with self.assertRaises(ValueError):
             ParetoEvaluator(self.points).get_metrics_by_list_names(["UD"], [])
+
+    def test_grid_membership_does_not_depend_on_direction(self):
+        # 0.5 belongs to the right cell even for a maximized objective.
+        for direction in ("min", "max"):
+            for normalize in (False, True):
+                obj = ParetoEvaluator([[0.4], [0.5]], directions=direction,
+                                      bounds=[[0], [1]], normalize=normalize)
+                self.assertEqual(obj.NDC(bins=2), 2)
+
+    def test_complex_coordinates_are_rejected(self):
+        for key in ("pareto_front", "reference_front", "bounds", "hv_point"):
+            args = {"pareto_front": [[0.0]], key: np.array([[1j]])}
+            if key == "hv_point":
+                args[key] = np.array([1j])
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                ParetoEvaluator(**args)

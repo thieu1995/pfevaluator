@@ -18,6 +18,16 @@ def _nearest(a, r, inverted=False, positive=False):
     return distances
 
 
+def _coverage(a, r, strict):
+    covered = 0
+    for point in r:
+        mask = np.all(a <= point, axis=1)
+        if strict:
+            mask &= np.any(a < point, axis=1)
+        covered += int(mask.any())
+    return covered / len(r)
+
+
 class Metric(pfront.Metric, front.Metric):
     def error_ratio(self, pareto_front=None, reference_front=None):
         """Fraction of obtained rows absent from the reference front."""
@@ -54,6 +64,50 @@ class Metric(pfront.Metric, front.Metric):
         a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "IGD")
         return np.linalg.norm(_nearest(a, r, inverted=True)) / len(r)
 
+    def mean_generational_distance(self, pareto_front=None, reference_front=None):
+        """Arithmetic mean of the distances from A to R."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "GD_MEAN")
+        return _nearest(a, r).mean()
+
+    def mean_inverted_generational_distance(self, pareto_front=None, reference_front=None):
+        """Arithmetic mean of the distances from R to A."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "IGD_MEAN")
+        return _nearest(a, r, inverted=True).mean()
+
+    def std_gd(self, pareto_front=None, reference_front=None):
+        """Population standard deviation of distances from A to R."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "STD_GD")
+        return _nearest(a, r).std()
+
+    def std_igd(self, pareto_front=None, reference_front=None):
+        """Population standard deviation of distances from R to A."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "STD_IGD")
+        return _nearest(a, r, inverted=True).std()
+
+    def std_igd_plus(self, pareto_front=None, reference_front=None):
+        """Population standard deviation of the one-sided IGD+ distances."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "STD_IGD+")
+        return _nearest(a, r, inverted=True, positive=True).std()
+
+    def hausdorff_distance(self, pareto_front=None, reference_front=None):
+        """Largest nearest-neighbour distance in either direction."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "HD")
+        return max(_nearest(a, r).max(), _nearest(r, a).max())
+
+    def averaged_hausdorff_distance(self, pareto_front=None, reference_front=None, p=1):
+        """Maximum of the two directional power means, with p >= 1."""
+        if not np.isfinite(p) or p < 1:
+            raise ValueError("p must be finite and at least one")
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "AHD")
+
+        def power_mean(distances):
+            scale = distances.max()
+            if scale == 0:
+                return 0.0
+            return scale * np.mean((distances / scale) ** p) ** (1 / p)
+
+        return max(power_mean(_nearest(a, r)), power_mean(_nearest(r, a)))
+
     def maximum_pareto_front_error(self, pareto_front=None, reference_front=None):
         a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "MPFE")
         return _nearest(a, r).max()
@@ -73,10 +127,38 @@ class Metric(pfront.Metric, front.Metric):
         a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "EPS")
         return max((a - point).max(axis=1).min() for point in r)
 
-    def set_coverage(self, pareto_front=None, reference_front=None):
-        """Fraction of R weakly dominated by at least one member of A."""
+    def multiplicative_epsilon(self, pareto_front=None, reference_front=None, signs=None):
+        """Worst best objective ratio for positive data in original units."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "EPS_MULT")
+        if signs is None:
+            signs = np.ones(a.shape[1])
+        # Undo orientation. Maximizing objectives require the reciprocal ratio.
+        a, r = a * signs, r * signs
+        if np.any(a <= 0) or np.any(r <= 0):
+            raise ValueError("EPS_MULT requires strictly positive original coordinates")
+        return max(np.where(signs > 0, a / point, point / a).max(axis=1).min() for point in r)
+
+    def set_coverage(self, pareto_front=None, reference_front=None, strict=False):
+        """Fraction of R covered by A. Strict dominance excludes exact ties."""
         a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "C")
-        return sum(np.any(np.all(a <= point, axis=1)) for point in r) / len(r)
+        return _coverage(a, r, strict)
+
+    def coverage_ratio(self, pareto_front=None, reference_front=None, strict=False):
+        """Directional coverage divided by reverse coverage."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "CR")
+        reverse = _coverage(r, a, strict)
+        if reverse == 0:
+            raise ValueError("CR is undefined when reverse coverage is zero")
+        return _coverage(a, r, strict) / reverse
+
+    def rank_distance(self, pareto_front=None, reference_front=None):
+        """Two-sample KS statistic comparing non-dominated layers of A and R."""
+        a, r = self.get_pareto_front_reference_front(pareto_front, reference_front, "RANK_KS")
+        ranks = self.pareto_ranks(np.vstack((a, r)))
+        n = ranks.max() + 1
+        cdf_a = np.bincount(ranks[:len(a)], minlength=n).cumsum() / len(a)
+        cdf_r = np.bincount(ranks[len(a):], minlength=n).cumsum() / len(r)
+        return np.abs(cdf_a - cdf_r).max()
 
     ER = error_ratio
     OTNVG = overall_true_non_dominated_vector_generation
@@ -84,8 +166,18 @@ class Metric(pfront.Metric, front.Metric):
     MS = maximum_spread
     GD = generational_distance
     IGD = inverted_generational_distance
+    GD_MEAN = mean_generational_distance
+    IGD_MEAN = mean_inverted_generational_distance
+    STD_GD = std_gd
+    STD_IGD = std_igd
+    STD_IGD_PLUS = std_igd_plus
+    HD = hausdorff_distance
+    AHD = averaged_hausdorff_distance
     MPFE = maximum_pareto_front_error
     GD_PLUS = generational_distance_plus
     IGD_PLUS = inverted_generational_distance_plus
     EPS = additive_epsilon
+    EPS_MULT = multiplicative_epsilon
     C = set_coverage
+    CR = coverage_ratio
+    RANK_KS = rank_distance
