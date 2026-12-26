@@ -19,3 +19,5 @@ html_title = f"{project} {version}"
 html_theme_options = {"navigation_depth": 3, "collapse_navigation": False}
 autodoc_typehints = "none"
 autodoc_member_order = "bysource"
+html_static_path = ["_static"]
+html_css_files = ["guide.css"]

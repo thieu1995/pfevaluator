@@ -58,7 +58,9 @@ it or using it to fit the bounds. Consequently normalized HV can exceed 1.
 For comparability, use the same point, units and bounds for every trial.
 A point equal to the corner along any coordinate contributes zero volume.
 
-Membership, counts and dominance use the original precision before scaling.
-Distances, grid occupancy and volumes use the configured objective space.
+The evaluator converts inputs to real, finite float64 values. Membership,
+counts, ranks and dominance use the values before normalization. NDC bins
+use physical bounds, so reversing an objective preserves grid membership.
+Distances and volumes use the configured objective space.
 Choose the UD radius in that space. If all neighbour counts are zero,
 UD is 1 even when solutions are far apart.

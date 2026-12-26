@@ -1,8 +1,8 @@
 Migrating from 1.1.0
 ====================
 
-Version 1.2.0 requires Python 3.10+ and NumPy. Neither PyGMO nor moocore is
-required for normal use. Packaging metadata and optional dependencies live
+Version 1.2.0 requires Python 3.10+ and NumPy. NumPy is the only
+runtime dependency. Packaging metadata and optional dependencies live
 in ``pyproject.toml``. The project is distributed under the MIT license.
 
 Equivalent calls

@@ -5,6 +5,9 @@ Install the source checkout as described in :doc:`quickstart`. Run these
 commands from the repository root. The code below is included directly
 from the example files tested with the library.
 
+See :doc:`comparison` for a compression case study, a comparison of scoring
+conventions and instructions for reproducing the results.
+
 One front and named metrics
 ---------------------------
 
