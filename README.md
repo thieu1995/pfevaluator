@@ -111,6 +111,22 @@ use the rows supplied, including duplicates. Membership tests use exact equality
   `ValueError` through the public functions. See [the change log](ChangeLog.md)
   before comparing results with version 1.1.0.
 
+### Documentation and examples
+
+The [user guide](docs/index.rst) includes [metric definitions](docs/indicators.rst),
+[API reference](docs/api.rst) and [migration notes](docs/migration.rst).
+To build the same documentation as Read the Docs, run these commands from the repository root.
+
+```bash
+python -m pip install -e ".[docs]"
+python -m sphinx -W -b html docs docs/_build/html
+python -m sphinx -W -b doctest docs docs/_build/doctest
+```
+
+Open `docs/_build/html/index.html` in a browser. Try the annotated scripts with
+`python -m examples.quickstart`, `python -m examples.mixed_objectives`
+and `python -m examples.hypervolume`.
+
 ### Development
 
 Run `python -m unittest discover -s tests` for the metric tests and
