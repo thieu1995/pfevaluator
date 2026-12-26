@@ -2,27 +2,30 @@
 
 from contextlib import redirect_stdout
 from io import StringIO
-from pathlib import Path
 import math
+from pathlib import Path
+from runpy import run_path
 import unittest
 
 
-@unittest.skipUnless((Path(__file__).resolve().parents[1] / "examples/full.py").exists(),
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+
+
+@unittest.skipUnless((EXAMPLES / "full.py").exists(),
                      "Example data is distributed in the repository only")
 class ExampleTests(unittest.TestCase):
     def test_tutorial_outputs(self):
-        from examples import hypervolume, mixed_objectives, quickstart
-
-        for example, expected in [(quickstart, "Non-dominated fraction: 0.75"),
-                                  (mixed_objectives, "'HAR': 1.0"), (hypervolume, "HAR: 0.75")]:
-            with self.subTest(example=example.__name__), redirect_stdout(StringIO()) as output:
-                example.main()
+        # Resolve scripts by file so the same tests work outside the repository
+        # against an installed wheel, which intentionally excludes examples.
+        for script, expected in [("quickstart.py", "Non-dominated fraction: 0.75"),
+                                 ("mixed_objectives.py", "'HAR': 1.0"), ("hypervolume.py", "HAR: 0.75")]:
+            with self.subTest(script=script), redirect_stdout(StringIO()) as output:
+                run_path(str(EXAMPLES / script), run_name="__main__")
                 self.assertIn(expected, output.getvalue())
 
     def test_all_trials_without_writing_files(self):
-        from examples.full import load_trials, evaluate
-
-        rows = list(evaluate(list(load_trials())))
+        full = run_path(str(EXAMPLES / "full.py"))
+        rows = list(full["evaluate"](list(full["load_trials"]())))
         self.assertEqual(len({(r["Model"], r["Trial"]) for r in rows}), 40)
         for row in rows:
             # There are two identifiers in addition to the 20 indicators.
