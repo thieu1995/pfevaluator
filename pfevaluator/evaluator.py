@@ -154,7 +154,7 @@ class ParetoEvaluator:
 
     def uniform_distribution(self, radius=None):
         """Uniformity of neighbour counts. Radius defaults to 0.1 normalized or 100 raw."""
-        return self._scaled.UD(xichma_shared=self._radius if radius is None else radius)
+        return float(self._scaled.UD(xichma_shared=self._radius if radius is None else radius))
 
     def number_of_distinct_choices(self, bins=10):
         """Count occupied cells with the same number of bins along each axis."""
@@ -162,11 +162,11 @@ class ParetoEvaluator:
 
     def spacing(self):
         """Sample deviation of nearest Manhattan distances."""
-        return self._scaled.S()
+        return float(self._scaled.S())
 
     def spacing_to_extent(self):
         """Variance of nearest Euclidean distances divided by total extent."""
-        return self._scaled.STE()
+        return float(self._scaled.STE())
 
     def error_ratio(self):
         """Fraction of obtained rows absent from the reference."""
@@ -182,35 +182,35 @@ class ParetoEvaluator:
 
     def maximum_spread(self):
         """Root mean square of covered reference ranges."""
-        return self._scaled.MS()
+        return float(self._scaled.MS())
 
     def generational_distance(self):
         """Euclidean nearest distances from the obtained front to the reference."""
-        return self._scaled.GD()
+        return float(self._scaled.GD())
 
     def inverted_generational_distance(self):
         """Euclidean nearest distances from the reference to the obtained front."""
-        return self._scaled.IGD()
+        return float(self._scaled.IGD())
 
     def maximum_pareto_front_error(self):
         """Largest distance to the nearest reference vector."""
-        return self._scaled.MPFE()
+        return float(self._scaled.MPFE())
 
     def generational_distance_plus(self):
         """Mean distance to the reference counting only inferior objectives."""
-        return self._scaled.GD_PLUS()
+        return float(self._scaled.GD_PLUS())
 
     def inverted_generational_distance_plus(self):
         """Mean distance from the reference counting only inferior objectives."""
-        return self._scaled.IGD_PLUS()
+        return float(self._scaled.IGD_PLUS())
 
     def additive_epsilon(self):
         """Minimum common additive shift of the oriented reference."""
-        return self._scaled.EPS()
+        return float(self._scaled.EPS())
 
     def set_coverage(self):
         """Fraction of reference rows weakly dominated by the obtained front."""
-        return self._raw.C()
+        return float(self._raw.C())
 
     def hyper_volume(self):
         """Exact dominated volume in the configured units."""

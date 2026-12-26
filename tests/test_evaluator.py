@@ -24,6 +24,9 @@ class ParetoEvaluatorTests(unittest.TestCase):
         manual = ParetoEvaluator(self.points * [1, -1], [[10, -80], [20, -90]], hv_point=[40, -50])
         self.assertEqual(len(mixed.available_metrics), 20)
         self.assertEqual(mixed.evaluate(), manual.evaluate())
+        # Keep printed results consistent across NumPy 1.x and 2.x.
+        for value in mixed.evaluate().values():
+            self.assertIn(type(value), (float, int))
         self.assertEqual(mixed.RNI(), 2 / 3)
         # 10 * (70 - 50) plus 20 * (90 - 50).
         self.assertEqual(mixed.HV(), 1000)
